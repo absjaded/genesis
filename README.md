@@ -1,6 +1,6 @@
 # Genesis
 
-Executable methods and finite-sample mathematical bounds for comparing mismatched representations, enforcing exact geometric constraints together, and qualifying spectral concentration.
+Multi-modal physical and biological representation geometry: executable methods and finite-sample mathematical bounds for combining mismatched measurements of the same underlying reality without erasing domain-specific structure or losing identifiability.
 
 ### What is implemented and proved here
 
