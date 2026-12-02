@@ -17,8 +17,16 @@
       "sha256": "2675080c513e8ef09a9af7d9ec52e3093e6762b024c4ab592399c2418b4921d4"
     },
     "README.md": {
-      "bytes": 13101,
-      "sha256": "e04ec480fb21db243787af5ea48f669302f9caed2b30bf034a90e76e619c8862"
+      "bytes": 14420,
+      "sha256": "643eb467357dcd265859af9a7195b6f1bb52984241fc4701a8bd3816449e5426"
+    },
+    "docs/PC1_PROOF_LEDGER.md": {
+      "bytes": 8701,
+      "sha256": "dea972d673d10bdaa3ef04f78da976d8ad45459864c2b4218098e04245260337"
+    },
+    "docs/REPRESENTATION_LOSS_AND_GOODHART.md": {
+      "bytes": 16366,
+      "sha256": "5638a026163ffc9988c49c06a3faab9bd94e6d5a7fe7929fdaff20b0aff3873c"
     },
     "docs/TECHNICAL_NOTE.md": {
       "bytes": 17866,
