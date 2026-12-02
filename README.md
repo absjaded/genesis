@@ -1,32 +1,17 @@
 # Genesis
 
-Genesis is research software for constructing representations under both
-neural-derived and vision-model constraints. The question is whether preserving
-meaningful differences alongside shared structure can support useful
-computational operations beyond matched single-source and simple fusion methods.
+Executable methods and finite-sample mathematical bounds for comparing mismatched representations, enforcing exact geometric constraints together, and qualifying spectral concentration.
 
-For the same $n$ images, let $N\in\mathbb{R}^{n\times d_N}$ contain
-TRIBE-v2-predicted cortical features and $M\in\mathbb{R}^{n\times d_M}$ contain
-DINOv2 features, with rows matched by stimulus. The neural features are model
-predictions learned from human recordings; the vision features supply the
-geometry learned by an artificial neural network. The target is a joint object
-$Z$ that retains selected relationships from both sources and makes them
-available for operations computed from $Z$ itself.
+### What is implemented and proved here
 
-One candidate operation is adaptive image retrieval: use local disagreement
-between the inherited relationships to change which images count as neighbors,
-while retaining matching-image information. Its value would depend on a stable
-held-out benefit over source-only methods and fixed mixtures. Building and
-testing that operation is a research objective.
-
-The work below uses supervised learning to test source correspondence and
-develops controls for mathematical source families, with numerical bounds
-supporting qualification.
-It makes three parts of the construction problem executable: identifying
-recoverable information, enforcing geometric properties together, and checking
-their finite-sample and numerical behavior.
+- **Cross-source correspondence across differing geometries:** Ridge readouts recover the matching image at **95.57% Top-1** over `768` held-out queries (`16` same-origin candidates/query) between TRIBE-v2-predicted cortical features and DINOv2 visual features — demonstrating recoverable information even where source geometries diverge.
+- **Simultaneous finite-sample coupling removal and covariance restoration:** Exact least-squares residualization followed by symmetric whitening/recoloring enforces $Q^\top T = 0$ and $\frac{1}{n-1}T^\top T = D$ to floating-point precision across all **16 regenerated cohorts** ($n \in \{512, 768\}$), reducing full-source agreement SD by **37.4% / 42.9%** (`python -m genesis_core construction`).
+- **Uniform rational interval bounds on spectral entropy:** Exact integer arithmetic encloses expected entropy effective rank after sample centering, random trace normalization, and small-weight cutoffs ($\mathbb{E}[r_{\mathrm{eff}}(N_u)] \ge 5.23$, $\mathbb{E}[r_{\mathrm{eff}}(M_u)] \ge 24.1$ uniformly on $|u| \le 1/4096$; `python -m genesis_core qualification`).
+- **Proof-Carrying Constructor (PC-1) derivation & obstruction ledger:** Summarizes the broader finite-sample proof program behind Stage 1 — closed effective-rank and Beta-projection ridge theorems, $265$-role / $1,711$-state cross-Gram Fourier audits, formally frozen proof-route obstructions, and the remaining blockers before Stage 2 ([PC-1 Proof Ledger](docs/PC1_PROOF_LEDGER.md) · [Representation Loss & Goodhart](docs/REPRESENTATION_LOSS_AND_GOODHART.md) · [Technical Note](docs/TECHNICAL_NOTE.md)).
 
 ![Paired neural-derived and vision-model features feed source analysis. Controlled constructions and numerical bounds inform the intended joint object, shown with dashed arrows as a research target.](docs/figures/approach.svg)
+
+For the same $n$ images, let $N\in\mathbb{R}^{n\times d_N}$ contain TRIBE-v2-predicted cortical features (model predictions learned from human recordings) and $M\in\mathbb{R}^{n\times d_M}$ contain DINOv2 features, with rows matched by stimulus. The longer-horizon research objective is a joint object $Z$ that retains selected relationships from both sources and supports a held-out operation (such as adaptive image retrieval) beyond matched single-source and fixed-fusion baselines; Stage 2 (`Z` construction) stays gated until PC-1 closes.
 
 ## Source correspondence
 
@@ -220,9 +205,9 @@ The historical matched-64-image protocol is separately available through
 See the [methods note](docs/TECHNICAL_NOTE.md) for protocol details and input
 requirements.
 
-## Code map
+## Code and documentation map
 
-| Module | Mathematical role |
+| Path | Role |
 |---|---|
 | [analysis.py](src/genesis_core/analysis.py) | Distances, spectral measures, neighborhood overlap and trained readouts |
 | [readout_matched.py](src/genesis_core/readout_matched.py) / [readout_discovery.py](src/genesis_core/readout_discovery.py) | Separate historical evaluation protocols |
@@ -231,6 +216,9 @@ requirements.
 | [entropy.py](src/genesis_core/entropy.py) | Bound expected ideal-marginal entropy rank with rational arithmetic |
 | [intervals.py](src/genesis_core/intervals.py) / [qualification.py](src/genesis_core/qualification.py) | Check saved interval coverage and captured singular-value errors |
 | [experiments.py](src/genesis_core/experiments.py) | Regenerate constructions and compare historical measurements |
+| [TECHNICAL_NOTE.md](docs/TECHNICAL_NOTE.md) | Packaged mathematical derivations, assumptions, and reproduction scope |
+| [PC1_PROOF_LEDGER.md](docs/PC1_PROOF_LEDGER.md) | Closed finite-sample theorems, formally frozen proof-route obstructions, and open Stage-1 blockers |
+| [REPRESENTATION_LOSS_AND_GOODHART.md](docs/REPRESENTATION_LOSS_AND_GOODHART.md) | Conceptual synthesis: operation-relative accessibility, Blackwell/IB framing, and proxy failure modes |
 
 ## Scope and provenance
 
