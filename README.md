@@ -1,156 +1,81 @@
 # Genesis
 
-Combining representations from different physical or biological measurement systems — such as human cortical recordings and vision models — raises three concrete mathematical problems: geometric mismatch can hide recoverable information, finite-sample debiasing breaks covariance structure, and empirical dimensionality metrics can collapse under sampling noise.
+Combining representations from different physical or biological measurement systems — such as human cortical recordings and vision models — raises concrete mathematical and empirical problems: mismatched coordinate geometries can hide recoverable information, finite-sample debiasing can break covariance structure, dimensionality estimates can collapse under sampling noise, and joint representations can fail to beat simpler baselines under a fixed capacity budget.
 
-This repository packages executable diagnostics, exact finite-sample interventions, and rational interval bounds built to test those properties before constructing a joint representation.
+This repository packages executable source-analysis diagnostics, exact finite-sample interventions, rational effective-rank bounds, and a bounded-capacity joint-representation probe with a dataset-agnostic pair-auditing CLI (`audit-pair`).
 
 ### Key verified results
 
-- **Recoverable information despite geometric mismatch:** A held-out ridge readout maps predicted cortical responses (TRIBE v2) to vision-model features (DINOv2) at **95.57% Top-1** across `768` queries (`16` same-origin candidates/query), demonstrating that divergent geometries can still preserve shared identity.
-- **Simultaneous debiasing and covariance restoration:** Exact least-squares residualization followed by symmetric whitening and recoloring enforces zero linear coupling to known controls ($Q^\top T = 0$) and a declared target covariance ($\frac{1}{n-1}T^\top T = D$) simultaneously to machine precision across **16 regenerated cohorts** ($n \in \{512, 768\}$), cutting full-source agreement SD by **37.4% / 42.9%** while measuring the mean-agreement trade-off (`python -m genesis_core construction`).
-- **Certified finite-sample dimensionality bounds:** Exact rational arithmetic (no floating-point slack) certifies strict lower bounds on expected effective rank after sample centering, random trace normalization, and small-weight cutoffs — **≥ 5.23** for brain-derived and **≥ 24.1** for vision-model representations uniformly across $|u| \le 1/4096$ at $n=4,096$ (`python -m genesis_core qualification`).
-- **Proof & obstruction ledger:** Summarizes the broader finite-sample mathematical program — closed effective-rank and Beta-projection ridge theorems, $265$-role / $1,711$-state cross-Gram Fourier audits, four formally documented dead-end proof routes, and the remaining open obligations ([Proof & Obstruction Ledger](docs/PC1_PROOF_LEDGER.md) · [Representation Loss & Proxy Objectives](docs/REPRESENTATION_LOSS_AND_GOODHART.md) · [Technical Note](docs/TECHNICAL_NOTE.md)).
+- **Cross-representation retrieval:** A held-out ridge readout maps predicted cortical responses (`TRIBE` v2) to vision-model features (`DINOv2`) at **95.57% Top-1** across `768` queries (`16` same-origin candidates/query), demonstrating that divergent geometries still preserve recoverable identity.
+- **Simultaneous debiasing and covariance restoration:** Least-squares residualization followed by symmetric whitening and recoloring enforces zero linear coupling to known controls ($Q^\top T = 0$) and a declared target covariance ($\frac{1}{n-1}T^\top T = D$) simultaneously to machine precision across **16 regenerated cohorts** ($n \in \{512, 768\}$), cutting full-source agreement SD by **37.4% / 42.9%** while measuring the mean-agreement trade-off (`python -m genesis_core construction`).
+- **Certified finite-sample dimensionality bounds:** Exact rational arithmetic (no floating-point slack) certifies strict lower bounds on expected effective rank after sample centering, random trace normalization, and small-weight cutoffs — **$\ge 5.23$** for brain-derived and **$\ge 24.1$** for vision-model representations across the certified perturbation grid at $n = 4,096$ (`python -m genesis_core qualification`).
+- **Bounded-capacity joint-representation probe (`joint_probe`):** Under a strict matched-capacity bottleneck of dimension $c$, an unsupervised consensus + disagreement representation (`Z_Tension`) passes all four synthetic calibration regimes (including null regimes where consensus or a second machine view suffices), and on public `THINGS-fMRI` (`720` concepts, `8,640` train + `100` OOD images) beats single-source and shuffled-disagreement controls (`+0.0408` vs fMRI, `+0.0227` vs `DINOv2`, `+0.0270` vs shuffled null, all $p = 0.00$) while being **falsified** against consensus baselines (`Consensus_Barycenter` `0.3287`, `Consensus_CCA` `0.3146`) and dual-machine controls (`DINOv2` + `OpenCLIP`/`SigLIP`: `0.4595`, OOD `R2@128 = 0.6781`).
 
 ![Paired neural-derived and vision-model features feed source analysis. Controlled constructions and numerical bounds inform the intended joint object, shown with dashed arrows as a research target.](docs/figures/approach.svg)
 
-For $n$ matched images, let $N\in\mathbb{R}^{n\times d_N}$ contain TRIBE-v2-predicted cortical features (model predictions learned from human recordings) and $M\in\mathbb{R}^{n\times d_M}$ contain DINOv2 features. The longer-horizon research objective is a constructed joint representation $Z$ that preserves selected structure from both sources and outperforms matched single-source and fixed-fusion baselines on a held-out downstream operation; constructing $Z$ remains gated until the remaining finite-sample bounds close.
-
 ## Source correspondence
 
-The first empirical question is whether information remains recoverable across
-the source geometries. We train a ridge-regression model to predict one source's
-features from the other. With training-standardized predictors $X$ and
-training-normalized targets $Y$, the model predicts held-out rows:
+The first empirical question is whether information remains recoverable across the source geometries. We train a ridge-regression model to predict one source's features from the other. With training-standardized predictors $X$ and training-normalized targets $Y$, the model predicts held-out rows:
 
 $$
-K=\frac{XX^\top}{p},\qquad
-\widehat{Y}_q=\frac{X_qX^\top}{p}(K+\alpha I)^{-1}Y.
+K = \frac{XX^\top}{p}, \qquad \widehat{Y}_q = \frac{X_q X^\top}{p}(K + \alpha I)^{-1}Y.
 $$
 
-Here $p$ is the retained predictor count, $X_q$ contains the held-out predictors,
-and $\alpha$ is selected inside the training partition. A prediction is scored
-by whether the matching image ranks ahead of the distractors. The discovery
-study reached **95.57% Top-1** over 768 held-out image queries, each with 16
-candidates from the same dataset-origin group (COCO, ImageNet or Scene).
-Distractors could include training images. The result establishes recoverable
-matching-image information across the two source geometries.
+Here $p$ is the retained predictor count, $X_q$ contains the held-out predictors, and $\alpha$ is selected inside the training partition. The discovery study reached **95.57% Top-1** over `768` held-out image queries, each with `16` candidates from the same dataset-origin group (COCO, ImageNet, or Scene; distractors may include training images).
 
-The [discovery readout](src/genesis_core/readout_discovery.py) and
-[matched-64-image readout](src/genesis_core/readout_matched.py) implement distinct
-historical protocols. The `records` command reproduces all **330 saved
-matched-readout summary comparisons** from the fold measurements. Matrix-level
-replay requires the original feature arrays, which are outside this package.
+The [discovery readout](src/genesis_core/readout_discovery.py) and [matched-64-image readout](src/genesis_core/readout_matched.py) implement separate historical protocols. The `records` command reproduces all **330 saved matched-readout summary comparisons** from fold measurements.
 
 ## Controlling finite-sample coupling
 
-A controlled source family exposes a construction problem: nonlinear features
-designed to have vanishing linear moments at population level can acquire
-coupling to the latent coordinates in a finite sample. Covariance restoration
-leaves this coupling intact. The intervention below enforces orthogonality
-and a covariance target declared before observing the sample.
-
-Let $S\in\mathbb{R}^{n\times d}$ be centered shared features and
-$Q\in\mathbb{R}^{n\times k}$ the centered latent controls. Remove the component
-explained by those controls, then restore the declared diagonal covariance $D$:
+Features with zero population linear correlation can still acquire linear coupling to control variables in a finite sample, and naive covariance restoration leaves that coupling intact. Given centered shared features $S \in \mathbb{R}^{n \times d}$ and centered controls $Q \in \mathbb{R}^{n \times k}$, we project out the linear component explained by $Q$ and then restore the declared diagonal covariance $D$:
 
 $$
-B=\arg\min_B\|S-QB\|_F^2,\qquad R=S-QB,
+B = \arg\min_B \|S - QB\|_F^2, \qquad R = S - QB, \qquad C = \frac{R^\top R}{n-1}, \qquad T = R C^{-1/2} D^{1/2}.
 $$
 
-$$
-C=\frac{R^\top R}{n-1},\qquad T=RC^{-1/2}D^{1/2}.
-$$
-
-For full-column-rank $Q$ and positive-definite $C$ and $D$, this gives two
-properties together in exact arithmetic:
-
-$$
-Q^\top T=0,\qquad \frac{T^\top T}{n-1}=D.
-$$
-
-The [implementation](src/genesis_core/intervention.py) solves the least-squares
-problem, checks conditioning, and computes the covariance transform. Run
-`python -m genesis_core construction` to regenerate all **16 historical shared
-components** at $n=512$ and $768$, including both comparison methods:
+For full-column-rank $Q$ and positive-definite $C$ and $D$, this enforces $Q^\top T = 0$ and $\frac{1}{n-1}T^\top T = D$ together in exact arithmetic. Run `python -m genesis_core construction` to regenerate all **16 historical shared components** at $n = 512$ and $n = 768$:
 
 ![Two log-scale plots of all 16 regenerated cohorts: covariance correction leaves linear coupling, while removal plus correction brings both errors near floating-point precision.](docs/figures/construction.svg)
 
-Each point is one regenerated cohort. The left panel measures the largest
-absolute entry of $Q^\top T/(n-1)$; the right measures covariance error relative
-to $D$. The raw and covariance-only variants use their respective feature
-blocks in place of $T$. The figure isolates the shared component of the
-construction. [Figure code](examples/plot_construction.py) uses the same public
-construction function.
-
-## Why these construction choices
-
-Preserving structure at several scales requires controls that work together.
-The experiments compared alternatives at three points where a useful local
-change could leave another requirement unmet:
-
-| Design question | What the alternatives showed | Resulting choice |
-|---|---|---|
-| How do we control both covariance and finite-sample coupling? | Covariance correction alone left linear coupling intact. Removing coupling before restoring covariance controlled both. In a separate full-source comparison with raw cohorts, agreement SD fell **37.4% / 42.9%** at $n=512 / 768$, while mean agreement also fell. | Enforce the two properties together and measure the cost to the remaining geometry. |
-| Can the same intervention serve every sample size? | It passed every tested repair setting in **6/8, 7/8 and 8/8 cohorts** at $n=256,512,768$. | Restrict its use by sample size; retain the earlier small-cohort construction and test that branch on fresh cohorts. |
-| Which mechanism supports the required local structure? | Removing cells from seed-matched source pairs reduced mean micro-scale effects by **0.00717–0.00733**. Mean mesoscopic changes were near zero, but individual changes and readout costs remained; local qualification failed in the ablated cohorts. | Retain the cell mechanism for the tested local-structure requirement and track its effects on other measurements. |
-
-The SD reductions above use carrier mass 0.02. `construction` regenerates the
-16 shared-component comparisons; `records` reaggregates 192 full-source agreement
-measurements and checks 120 paired ablation deltas. The small-cohort follow-up
-was a separate validation, rather than a paired improvement over the earlier
-cohorts. The [construction comparisons](docs/TECHNICAL_NOTE.md#construction-choices-and-trade-offs)
-give the test conditions, costs and resulting branch choices.
-
 ## Bounds over a parameter interval
 
-Qualification also requires controlling spectral concentration. For nonzero
-centered features with singular values $\sigma_i$, entropy effective rank is
+For nonzero centered features with singular values $\sigma_i$, entropy effective rank is
 
 $$
-p_i=\frac{\sigma_i^2}{\sum_j\sigma_j^2},\qquad
-r_{\mathrm{eff}}=\exp\!\left(-\sum_i p_i\log p_i\right).
+p_i = \frac{\sigma_i^2}{\sum_j \sigma_j^2}, \qquad r_{\mathrm{eff}} = \exp\!\left(-\sum_i p_i \log p_i\right).
 $$
 
-The difficulty is bounding the expectation of this nonlinear statistic after
-sample centering and random trace normalization, uniformly over a parameter
-interval. The bound must also account for the estimator's small-weight cutoff.
+For the selected ideal marginal model, the [rational bound engine](src/genesis_core/entropy.py) accounts for sample centering, random trace normalization, and the small-weight cutoff at $n = 4,096$, establishing $\mathbb{E}[r_{\mathrm{eff}}(N_u)] \ge 5.23$ and $\mathbb{E}[r_{\mathrm{eff}}(M_u)] \ge 24.1$ uniformly over $|u| \le 1/4096$. The `qualification` command runs this bound, checks `2,048` saved interval leaves and `96` ridge bounds, and verifies singular-value enclosures across four saved center executions.
 
-For the selected ideal marginal model, the [rational bound engine](src/genesis_core/entropy.py)
-accounts for sample centering, random trace normalization, and the cutoff.
-At sample size 4096 it establishes
+## Bounded-capacity joint-representation probe
 
-$$
-\mathbb{E}[r_{\mathrm{eff}}(N_u)]\geq 5.23,\qquad
-\mathbb{E}[r_{\mathrm{eff}}(M_u)]\geq 24.1,
-\qquad |u|\leq\frac{1}{4096}.
-$$
+The [joint_probe](src/genesis_core/joint_probe/) module tests whether an unsupervised joint representation $Z = [G, T]$ that explicitly retains both shared structure ($G$, regularized CCA average) and cross-source disagreement ($T$, PCA of singular-value-normalized canonical differences, bidirectional ridge residuals, and local anchor distance differences) outperforms matched-capacity controls (`N_only`, `M1_only`, `Consensus_CCA`, `Consensus_Barycenter`, `Concat_NM1`, `Z_G_only`, `Z_Tension_Shuffled`, `Z_LocalGate_Null`, and `SecondMachine_M1M2`):
 
-Here $N_u$ and $M_u$ denote samples from the ideal source marginals, distinct
-from the empirical feature matrices above. Convexity reduces the varying
-logarithmic term to endpoint bounds; rational arithmetic encloses those terms.
-The `qualification` command runs this calculation, checks 2,048 saved interval
-leaves and 96 ridge bounds, and verifies error comparisons for four captured
-singular-value executions. The [technical note](docs/TECHNICAL_NOTE.md) gives
-the derivation, assumptions, and scope of each check.
+| Benchmark | Outcome | Exact AUCC Comparison |
+| :--- | :--- | :--- |
+| **Synthetic Regime A** (consensus sufficient) | Null respected | `Consensus_CCA` `0.7445` > `Z_Tension` `0.6111` ($\Delta = -0.1334$, $p = 1.00$) |
+| **Synthetic Regime B** (bio-unique signal) | Pass | `Z_Tension` `0.7167` > `Consensus_CCA` `0.6148` ($+0.1019$), `SecondMachine` `0.2546` ($+0.4621$, $p = 0.00$) |
+| **Synthetic Regime C** (disagreement interaction) | Pass | `Z_Tension` `0.6777` beats every baseline and null (`+0.1178` vs `Concat_NM1`, `+0.2906` vs `CCA`, $p = 0.00$) |
+| **Synthetic Regime D** (2nd-machine confound) | Null respected | `SecondMachine_M1M2` `0.7516` > `Z_Tension` `0.2447` ($\Delta = -0.5069$, $p = 1.00$) |
+| **`THINGS-fMRI` Ventral** (`720` concepts, `8,640+100` imgs) | Falsified vs controls | `Z_Tension` (`0.2808`) beats `N_only` (`+0.0408`), `M1_only` (`+0.0227`), and `Z_Tension_Shuffled` (`+0.0270`, $p = 0.00$), but loses to `Consensus_Barycenter` (`0.3287`), `Consensus_CCA` (`0.3146`), `Z_LocalGate_Null` (`0.3152`), and `SecondMachine_M1M2` (`0.4595`, OOD `R2@128 = 0.6781`) |
+| **`THINGS-fMRI` Early Visual** (anatomical control) | Behaves as expected | `N_only` drops `0.2399 -> 0.0718`; `Z_Tension` (`0.2197`) loses to `M1_only` (`0.2581`) |
+
+Saved JSON receipts live in [src/genesis_core/data/joint_probe/](src/genesis_core/data/joint_probe/). Canary tests in [tests/test_joint_probe.py](tests/test_joint_probe.py) verify that target-row shuffling collapses held-out $R^2 < 0.05$, an injected target leak fails loudly ($R^2 > 0.90$), and over-capacity or non-finite outputs raise `ValueError`.
 
 ## Run the work
 
-Python 3.11+. Tested with Python 3.12.10, NumPy 2.3.5, SciPy 1.16.2 and
-scikit-learn 1.8.0. From this repository:
+Python 3.11+. Tested with Python 3.12.10, NumPy 2.3.5, SciPy 1.16.2, and scikit-learn 1.8.0:
 
 ```sh
 python -m pip install -e .
+python verify.py
 python -m genesis_core construction
 python -m genesis_core records
 python -m genesis_core qualification
 python -m unittest discover -s tests -v
 ```
 
-These bounded examples run locally without model downloads or network access
-after dependency installation. They print results without changing research
-data. Add `--json` for structured output. Floating-point checks use declared
-tolerances; rational comparisons use exact integer arithmetic. To regenerate
-the figure, install the optional plotting dependency:
+To regenerate the construction figure:
 
 ```sh
 python -m pip install -e ".[figures]"
@@ -159,14 +84,30 @@ python examples/plot_construction.py
 
 ## Analyze your own matched arrays
 
-The estimators accept paired feature matrices with the same stimuli in the
-same row order; feature dimensions may differ between sources. Integer category
-labels supply the category-distance control for partial RSA and define candidate
-groups for the readout. In the historical discovery study these were dataset
-origins (COCO, ImageNet and Scene).
+### 1. Bounded-capacity pair audit (`audit-pair`)
 
-For a geometry analysis, center each feature bank and normalize its rows before
-computing cosine distances:
+Drop in any two paired representation matrices `A` and `B` (`.npy`, `.csv`, or `.tsv`) plus a paired target vector/matrix `Y` (and optional third-view control `C`) to run the full matched-capacity control suite, raw pair geometry (`linear_cka`, `rdm_spearman`, `knn15_jaccard`, bidirectional ridge residuals), and built-in leakage canary:
+
+```sh
+python -m genesis_core audit-pair \
+  --a family_a.npy \
+  --b family_b.npy \
+  --y targets.npy \
+  --name-a FamilyA --name-b FamilyB \
+  --capacities 2,4,8,16,32 \
+  --out receipt.json
+```
+
+Or in Python:
+
+```python
+from genesis_core.joint_probe import audit_pair
+
+receipt = audit_pair(A, B, Y, C=optional_third_view, capacities=[4, 8, 16, 32], seed=42)
+print(receipt["checks"]["summary_verdict"])
+```
+
+### 2. Descriptive geometry and nested discovery readout
 
 ```python
 import numpy as np
@@ -184,59 +125,29 @@ dy = cosine_distance(l2_rows(y - y.mean(axis=0)))
 print(partial_rsa(dx, dy, labels))
 print(neighborhood_overlap(dx, dy, k=5))
 print(spectral_metrics(x))
-print(spectral_metrics(y))
 ```
-
-Partial RSA compares distance ranks after removing the category-distance effect;
-neighborhood overlap measures shared nearest neighbors; spectral metrics report
-entropy, participation and stable rank, plus mean pairwise cosine. These are
-full-bank descriptive measurements. For held-out prediction, preprocessing must
-be fitted within each training fold. The nested discovery readout handles that
-separation, with adequate samples per category:
 
 ```sh
 python -m genesis_core analysis --source source.npy --target target.npy --categories categories.npy
 ```
 
-This uses the discovery protocol and its recorded configuration. Historical
-replay additionally requires the original matrices, identities and task seeds;
-`--seed` supplies an evaluation seed; the default is the recorded configuration's
-master seed. `analysis --demo` is an explicitly synthetic interface example.
-The historical matched-64-image protocol is separately available through
-`genesis_core.readout_matched.evaluate` and uses a different candidate universe.
-See the [methods note](docs/TECHNICAL_NOTE.md) for protocol details and input
-requirements.
-
-## Code and documentation map
+## Code map
 
 | Path | Role |
 |---|---|
-| [analysis.py](src/genesis_core/analysis.py) | Distances, spectral measures, neighborhood overlap and trained readouts |
+| [analysis.py](src/genesis_core/analysis.py) | Distances, spectral measures, neighborhood overlap, and trained readouts |
 | [readout_matched.py](src/genesis_core/readout_matched.py) / [readout_discovery.py](src/genesis_core/readout_discovery.py) | Separate historical evaluation protocols |
-| [charts.py](src/genesis_core/charts.py) | Generate the bounded shared-feature construction |
-| [intervention.py](src/genesis_core/intervention.py) | Remove linear coupling and restore covariance |
-| [entropy.py](src/genesis_core/entropy.py) | Bound expected ideal-marginal entropy rank with rational arithmetic |
-| [intervals.py](src/genesis_core/intervals.py) / [qualification.py](src/genesis_core/qualification.py) | Check saved interval coverage and captured singular-value errors |
+| [charts.py](src/genesis_core/charts.py) | Bounded shared-feature construction |
+| [intervention.py](src/genesis_core/intervention.py) | Linear debiasing and covariance restoration |
+| [entropy.py](src/genesis_core/entropy.py) | Exact rational lower bounds on expected effective rank |
+| [intervals.py](src/genesis_core/intervals.py) / [qualification.py](src/genesis_core/qualification.py) | Saved interval coverage and captured singular-value checks |
 | [experiments.py](src/genesis_core/experiments.py) | Regenerate constructions and compare historical measurements |
-| [TECHNICAL_NOTE.md](docs/TECHNICAL_NOTE.md) | Packaged mathematical derivations, assumptions, and reproduction scope |
-| [PC1_PROOF_LEDGER.md](docs/PC1_PROOF_LEDGER.md) | Closed finite-sample theorems, formally frozen proof-route obstructions, and open Stage-1 blockers |
-| [REPRESENTATION_LOSS_AND_GOODHART.md](docs/REPRESENTATION_LOSS_AND_GOODHART.md) | Conceptual synthesis: operation-relative accessibility, Blackwell/IB framing, and proxy failure modes |
+| [joint_probe/constructors.py](src/genesis_core/joint_probe/constructors.py) | Unsupervised matched-capacity joint constructors and controls |
+| [joint_probe/audit_pair.py](src/genesis_core/joint_probe/audit_pair.py) | Dataset-agnostic pair-auditing API, CLI, and leakage canaries |
+| [joint_probe/synthetic.py](src/genesis_core/joint_probe/synthetic.py) / [things_eval.py](src/genesis_core/joint_probe/things_eval.py) | Four-regime synthetic calibration and `THINGS-fMRI` evaluation scripts |
 
-## Scope and provenance
+## Provenance and license
 
-The research has established a positive controlled source-pair qualification
-case. This release provides executable methods for source analysis, construction and
-numerical bounds. Building a joint representation from the real sources and
-demonstrating a useful operation are the next research objectives. Isolating
-the contribution of neural training requires comparison with the neural model's
-upstream visual representation.
+[PROVENANCE.json](PROVENANCE.json) records the source snapshot and SHA-256 digests for all exported files; `python verify.py` verifies repository file integrity.
 
-The release adds explicit self-exclusion and invalid-input guards to its copy
-of the analysis code. Frozen lab implementations and records retain their
-historical definitions. [PROVENANCE.json](PROVENANCE.json) records the scientific
-snapshot and source and exported-file identities; `python verify.py` checks
-file integrity. The [methods note](docs/TECHNICAL_NOTE.md#reproduction-scope)
-describes the packaged evidence and dependencies for fuller reproduction.
-
-Licensed under [Apache 2.0](LICENSE). Third-party models, weights and datasets
-retain their respective terms.
+Licensed under [Apache 2.0](LICENSE). Third-party models, weights, and datasets retain their respective terms.

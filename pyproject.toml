@@ -20,4 +20,4 @@ where = ["src"]
 namespaces = false
 
 [tool.setuptools.package-data]
-genesis_core = ["data/*.json"]
+genesis_core = ["data/*.json", "data/joint_probe/*.json"]

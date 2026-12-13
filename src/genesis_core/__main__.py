@@ -6,8 +6,12 @@ import time
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Genesis: analysis, controlled construction and numerical qualification')
-    parser.add_argument('command', choices=('analysis', 'construction', 'records', 'qualification'))
+    if len(sys.argv) >= 2 and sys.argv[1] == 'audit-pair':
+        from .joint_probe.audit_pair import main as audit_pair_main
+        audit_pair_main(sys.argv[2:])
+        return 0
+    parser = argparse.ArgumentParser(description='Genesis: analysis, controlled construction, qualification and pair auditing')
+    parser.add_argument('command', choices=('analysis', 'construction', 'records', 'qualification', 'audit-pair'))
     parser.add_argument('--json', action='store_true', help='print structured results')
     parser.add_argument('--demo', action='store_true', help='run the analysis interface on synthetic example arrays')
     parser.add_argument('--source', help='source .npy matrix; explicit input only')
@@ -82,7 +86,7 @@ def main():
             q = result['saved_bounds']
             print(f"SAVED BOUNDS / {q['construction_interval']['cover']['cells']} gap-free leaves; {q['ridge']['fold_cell_bounds']} ridge bounds")
             print(f"SAVED SVD / 3072 values; minimum target-to-bound ratio {min(r['target_to_bound_ratio'] for r in q['captured_svd']):.1f}")
-            print('Ideal-model expectation bounds and saved interval/center-execution checks. Reproduction scope: docs/TECHNICAL_NOTE.md.')
+            print('Ideal-model expectation bounds and saved interval/center-execution checks. See README.md for reproduction scope.')
         if not args.json:
             print(f"Elapsed: {result['elapsed_seconds']:.2f}s")
         return 0
