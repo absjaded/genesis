@@ -1,5 +1,7 @@
 # Genesis
 
+**[Technical Note](TECHNICAL_NOTE.md)** — full methods, synthetic calibration, and human THINGS-fMRI results.
+
 Combining representations from different physical or biological measurement systems — such as human cortical recordings and vision models — raises concrete mathematical and empirical problems: mismatched coordinate geometries can hide recoverable information, finite-sample debiasing can break covariance structure, dimensionality estimates can collapse under sampling noise, and joint representations can fail to beat simpler baselines under a fixed capacity budget.
 
 This repository packages executable source-analysis diagnostics, exact finite-sample interventions, rational effective-rank bounds, and a bounded-capacity joint-representation probe with a dataset-agnostic pair-auditing CLI (`audit-pair`).
@@ -131,10 +133,11 @@ print(spectral_metrics(x))
 python -m genesis_core analysis --source source.npy --target target.npy --categories categories.npy
 ```
 
-## Code map
+## Code and documentation map
 
 | Path | Role |
 |---|---|
+| [TECHNICAL_NOTE.md](TECHNICAL_NOTE.md) | Full technical note: source audits, synthetic calibration, and human `THINGS-fMRI` results |
 | [analysis.py](src/genesis_core/analysis.py) | Distances, spectral measures, neighborhood overlap, and trained readouts |
 | [readout_matched.py](src/genesis_core/readout_matched.py) / [readout_discovery.py](src/genesis_core/readout_discovery.py) | Separate historical evaluation protocols |
 | [charts.py](src/genesis_core/charts.py) | Bounded shared-feature construction |
