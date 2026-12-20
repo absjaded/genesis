@@ -8,18 +8,6 @@
       "bytes": 70,
       "sha256": "d28269f01250e172ad0781c3a18880a66cd479561a60eaac384e0c92cd442948"
     },
-    "docs/figures/approach.svg": {
-      "bytes": 2849,
-      "sha256": "89e968efb4c125773d29dc9a571c903b44b4dff70c48f876ecb46b34ae226bb4"
-    },
-    "docs/figures/construction.svg": {
-      "bytes": 93693,
-      "sha256": "4749e88b71351ad124ada21a4d8e508cb7d28feff5ff19218f9cc521c2c39677"
-    },
-    "examples/plot_construction.py": {
-      "bytes": 3616,
-      "sha256": "490c7e1e3ec86c8fbde8af89e31161ba842edb514fdcc5dcea0ea15544b7ec5f"
-    },
     "LICENSE": {
       "bytes": 11358,
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
@@ -28,13 +16,49 @@
       "bytes": 227,
       "sha256": "2675080c513e8ef09a9af7d9ec52e3093e6762b024c4ab592399c2418b4921d4"
     },
-    "pyproject.toml": {
-      "bytes": 644,
-      "sha256": "5efc1a60bfb335091b2f9353cdbd36686554f9a47c8308b505699b164722e180"
-    },
     "README.md": {
-      "bytes": 4170,
-      "sha256": "9abd42f96efba9a448de8d981099ad51b1f6c637d695a20a14b5ddb820e529b5"
+      "bytes": 4393,
+      "sha256": "4e68a6a82f786c2ea4e201a1b545700a7cae13adf2c73e7d6fa863417e3849a1"
+    },
+    "TECHNICAL_NOTE.md": {
+      "bytes": 23765,
+      "sha256": "f07faa4e83a43e44dd0ce8b004507cbf6dfd1f4275b31d03cab8b9873a4580c1"
+    },
+    "docs/figures/approach.svg": {
+      "bytes": 2849,
+      "sha256": "89e968efb4c125773d29dc9a571c903b44b4dff70c48f876ecb46b34ae226bb4"
+    },
+    "docs/figures/construction.svg": {
+      "bytes": 93693,
+      "sha256": "4749e88b71351ad124ada21a4d8e508cb7d28feff5ff19218f9cc521c2c39677"
+    },
+    "docs/figures/embodied_area2_bump.png": {
+      "bytes": 293472,
+      "sha256": "0fb4fcde58088718b2d4afff3e18d26dd9982ce96c23a55c6128ebf726bedc65"
+    },
+    "docs/figures/embodied_area2_bump.svg": {
+      "bytes": 129297,
+      "sha256": "cc89b4919a57cc3cd9881455e620602824fb9c2a89d9655da53ebd3d8b462397"
+    },
+    "docs/figures/embodied_diagnostics.png": {
+      "bytes": 299821,
+      "sha256": "717dba0a48f123d841cba84623cc7ab83c9500d897e34abe1e286c990f2d4a8b"
+    },
+    "docs/figures/embodied_diagnostics.svg": {
+      "bytes": 114807,
+      "sha256": "fbcb682567822176c06db8cb3a689b6bace15dae7970baf6bf2284d9b0f9815b"
+    },
+    "examples/plot_construction.py": {
+      "bytes": 3616,
+      "sha256": "490c7e1e3ec86c8fbde8af89e31161ba842edb514fdcc5dcea0ea15544b7ec5f"
+    },
+    "examples/plot_embodied.py": {
+      "bytes": 10960,
+      "sha256": "9599646aeee9fb2b51574c142e1b0ebdea96329385c02966b0d4e4c82749baef"
+    },
+    "pyproject.toml": {
+      "bytes": 668,
+      "sha256": "70f658ffaa28289324dc308c4eb1cb26a2ad5fb7985001e7f20b7b30df65e9e4"
     },
     "requirements.txt": {
       "bytes": 47,
@@ -45,8 +69,8 @@
       "sha256": "25ac10775202fadbbbad2ff5cb064ba3d89550dab254ea0d17dcfa294e98691c"
     },
     "src/genesis_core/__main__.py": {
-      "bytes": 6877,
-      "sha256": "8539032e554df54f798663be47f6d919cbe385c51a7be6fc713283e28fe577da"
+      "bytes": 7094,
+      "sha256": "a14f541988498c8062ccefed2c3acee1fd50fab2cd349a6916ad9ad668e48161"
     },
     "src/genesis_core/analysis.py": {
       "bytes": 25736,
@@ -56,6 +80,10 @@
       "bytes": 6003,
       "sha256": "1c4f3f495bf212a1a380d1740c3a2ad3254be6e5ce7c6ec010c3c748addbf917"
     },
+    "src/genesis_core/data.py": {
+      "bytes": 387,
+      "sha256": "1b3de7f50a7944fcd0a54c994c318592c47df60ef2134bc8f860d534a78570f5"
+    },
     "src/genesis_core/data/analysis.json": {
       "bytes": 735338,
       "sha256": "0134f0c06029ad0e78d918e0298d408266f352cb9997d8ce21612d32e867160c"
@@ -63,6 +91,10 @@
     "src/genesis_core/data/construction.json": {
       "bytes": 281761,
       "sha256": "7796f14bb94c123fd3082293a3a2ff0e46a2b2d9c76a4a2684572d9e4cb561da"
+    },
+    "src/genesis_core/data/embodied/embodied_audit_receipt.json": {
+      "bytes": 97616,
+      "sha256": "0ee49e773de98013b6d8b841e9a2926aaa669dbe118c0227e6c4df4d0179ed3c"
     },
     "src/genesis_core/data/entropy_laws.json": {
       "bytes": 88582,
@@ -88,9 +120,25 @@
       "bytes": 5032376,
       "sha256": "5bc15edfffb666b45f0463b6bd9b84d6550b9a1675671c9339faabe8a5a77e3d"
     },
-    "src/genesis_core/data.py": {
-      "bytes": 387,
-      "sha256": "1b3de7f50a7944fcd0a54c994c318592c47df60ef2134bc8f860d534a78570f5"
+    "src/genesis_core/embodied/__init__.py": {
+      "bytes": 669,
+      "sha256": "721997ab0ea5c8b85552b22ac2fc449e26dd50b7412a7c4742a24941dec3c8be"
+    },
+    "src/genesis_core/embodied/area2_bump.py": {
+      "bytes": 13199,
+      "sha256": "35ee5c75cdf78e2813dd20f72c894a2560a0ca7ab53c25eb85d75bbed55c66d8"
+    },
+    "src/genesis_core/embodied/arm2link.py": {
+      "bytes": 12080,
+      "sha256": "79bb2112ab2fa1b40919394993842fc656c3648443ad67aea83fadc57e4ab915"
+    },
+    "src/genesis_core/embodied/run_embodied_audit.py": {
+      "bytes": 26256,
+      "sha256": "ed471645c9d776bc211fc0f2a26c76a92afcd12fce8fad4707c77f7e0fe6d888"
+    },
+    "src/genesis_core/embodied/spectral_rsa.py": {
+      "bytes": 13689,
+      "sha256": "c30eaee7fa519bae34d9903cd4a852b03fdb8bd43d235dd53922f1bd604cf3a0"
     },
     "src/genesis_core/entropy.py": {
       "bytes": 9175,
@@ -148,10 +196,6 @@
       "bytes": 7035,
       "sha256": "652ab91514a58258808f14aae5df3652300d4851131137051fa1e1b80cefefca"
     },
-    "TECHNICAL_NOTE.md": {
-      "bytes": 23765,
-      "sha256": "f07faa4e83a43e44dd0ce8b004507cbf6dfd1f4275b31d03cab8b9873a4580c1"
-    },
     "tests/originals/gate1_estimators.py": {
       "bytes": 29394,
       "sha256": "aa2a7d6881701dcdeaf6ec00440dec418569df704bf482eed0b1578e17620deb"
@@ -175,6 +219,10 @@
     "tests/test_construction.py": {
       "bytes": 2512,
       "sha256": "de48fb804d6cf227a072357163fa66d43b187e97add134a3efddd3c587836987"
+    },
+    "tests/test_embodied.py": {
+      "bytes": 5147,
+      "sha256": "a94f47973c6c9bd95f1fd6829b4c5c9a44e8e2528ad26ec6c3b1ce6a2c2e8f61"
     },
     "tests/test_joint_probe.py": {
       "bytes": 8766,

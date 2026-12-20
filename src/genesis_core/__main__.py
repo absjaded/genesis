@@ -10,8 +10,12 @@ def main():
         from .joint_probe.audit_pair import main as audit_pair_main
         audit_pair_main(sys.argv[2:])
         return 0
+    if len(sys.argv) >= 2 and sys.argv[1] == 'embodied-audit':
+        from .embodied.run_embodied_audit import main as embodied_audit_main
+        embodied_audit_main(sys.argv[2:])
+        return 0
     parser = argparse.ArgumentParser(description='Genesis: analysis, controlled construction, qualification and pair auditing')
-    parser.add_argument('command', choices=('analysis', 'construction', 'records', 'qualification', 'audit-pair'))
+    parser.add_argument('command', choices=('analysis', 'construction', 'records', 'qualification', 'audit-pair', 'embodied-audit'))
     parser.add_argument('--json', action='store_true', help='print structured results')
     parser.add_argument('--demo', action='store_true', help='run the analysis interface on synthetic example arrays')
     parser.add_argument('--source', help='source .npy matrix; explicit input only')

@@ -2,7 +2,7 @@
 
 **Auditing paired representations under matched capacity—testing when preserving disagreement beats consensus or concatenation.**
 
-[**Read the Technical Note**](TECHNICAL_NOTE.md) for full mathematical derivations, synthetic calibration, human `THINGS-fMRI` experiments, and negative results.
+[**Read the Technical Note**](TECHNICAL_NOTE.md) for static `THINGS-fMRI` experiments, calibration, and negative results.
 
 ## What Genesis does
 
@@ -34,6 +34,7 @@ python -m unittest discover -s tests -v   # run unit, qualification, and leakage
 python -m genesis_core construction       # build and verify core diagnostic constructions
 python -m genesis_core records            # reproduce source-analysis and calibration records
 python -m genesis_core qualification      # run full qualification suite and control checks
+python -m genesis_core embodied-audit     # run closed-loop 2-link arm + Area2_Bump embodied audit
 ```
 
 ## Audit your own paired representations
@@ -72,7 +73,8 @@ The returned `receipt` (and `receipt.json`) records raw pair geometry, matched-c
 | Path | Role |
 | :--- | :--- |
 | [TECHNICAL_NOTE.md](TECHNICAL_NOTE.md) | Full methods, theoretical bounds, synthetic calibration, `THINGS-fMRI` results, and negative results |
-| [src/genesis_core/](src/genesis_core/) | Source diagnostics, finite-sample debiasing/restoration, rational rank bounds, and `joint_probe` (`audit-pair`) |
+| [examples/plot_embodied.py](examples/plot_embodied.py) | Regenerates `docs/figures/embodied_*.{svg,png}` from the bundled receipt |
+| [src/genesis_core/](src/genesis_core/) | Source diagnostics, finite-sample debiasing/restoration, rational rank bounds, `joint_probe` (`audit-pair`), and closed-loop `embodied` audit |
 | [tests/](tests/) | Unit, qualification, and leakage-canary tests |
 | [PROVENANCE.json](PROVENANCE.json) | Source snapshot and SHA-256 digests verified by `python verify.py` |
 
