@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
+from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
 
 from .metrics import fit_fast_ridge_loocv, predict_fast_ridge
@@ -81,7 +82,7 @@ def _fit_rcca(
     k: int,
     reg: float = 1e-1,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Fit regularized CCA via whitened cross-covariance SVD.
+    """Fit regularized CCA via exact thin-SVD dual identity (avoids d x d eigh).
 
     Returns (mean_x, mean_y, W_x, W_y, corrs) mapping centered views to canonical coordinates of dim `k`.
     """
@@ -91,25 +92,21 @@ def _fit_rcca(
     Yc = Y_tr - my
     n = max(1, Xc.shape[0])
 
-    Cxx = (Xc.T @ Xc) / n + reg * np.eye(Xc.shape[1])
-    Cyy = (Yc.T @ Yc) / n + reg * np.eye(Yc.shape[1])
-    Cxy = (Xc.T @ Yc) / n
+    Ux, sx, Vtx = np.linalg.svd(Xc, full_matrices=False)
+    Uy, sy, Vty = np.linalg.svd(Yc, full_matrices=False)
+    denom_x = np.sqrt(np.maximum((sx ** 2) / n + reg, 1e-12))
+    denom_y = np.sqrt(np.maximum((sy ** 2) / n + reg, 1e-12))
+    fx = (sx / np.sqrt(n)) / denom_x
+    fy = (sy / np.sqrt(n)) / denom_y
 
-    ex, Vx = np.linalg.eigh(Cxx)
-    ey, Vy = np.linalg.eigh(Cyy)
-    ex = np.maximum(ex, 1e-8)
-    ey = np.maximum(ey, 1e-8)
-    inv_sqrt_x = Vx @ np.diag(1.0 / np.sqrt(ex)) @ Vx.T
-    inv_sqrt_y = Vy @ np.diag(1.0 / np.sqrt(ey)) @ Vy.T
-
-    T = inv_sqrt_x @ Cxy @ inv_sqrt_y
-    U, _, Vt = np.linalg.svd(T, full_matrices=False)
-    r = min(k, U.shape[1])
+    M = (fx[:, None] * (Ux.T @ Uy)) * fy[None, :]
+    P, _, Qt = np.linalg.svd(M, full_matrices=False)
+    r = min(k, P.shape[1])
 
     Wx = np.zeros((Xc.shape[1], k), dtype=np.float64)
     Wy = np.zeros((Yc.shape[1], k), dtype=np.float64)
-    Wx[:, :r] = inv_sqrt_x @ U[:, :r]
-    Wy[:, :r] = inv_sqrt_y @ Vt[:r].T
+    Wx[:, :r] = Vtx.T @ (P[:, :r] / denom_x[:, None])
+    Wy[:, :r] = Vty.T @ (Qt[:r, :].T / denom_y[:, None])
 
     # Normalize each canonical direction on train for balanced scale
     ux_tr = Xc @ Wx
@@ -369,6 +366,8 @@ class TensionSubstrateConstructor(BaseConstructor):
         (4) local relational discrepancy d_A(x, anchors) - d_B(x, anchors).
     Variants:
       - variant='full': Z = [G_Z, T_Z] (default Genesis Z_Tension)
+      - variant='gated': Z = [G_Z, T_Z_gated] using strictly train-only 3-fold OOF
+        cross-view R^2 and canonical-correlation gates (zero target access)
       - variant='G_only': G_Z with full capacity c
       - variant='shuffled_T': G_Z paired with row-permuted T_Z (negative control)
       - pair='M1M2': runs exact same Z_Tension on (M1, M2) as dual-machine control
@@ -385,7 +384,7 @@ class TensionSubstrateConstructor(BaseConstructor):
         fit_full_blocks: bool = False,
     ):
         super().__init__(capacity, seed=seed)
-        if variant not in ("full", "G_only", "shuffled_T"):
+        if variant not in ("full", "G_only", "shuffled_T", "gated"):
             raise ValueError(f"Invalid variant: {variant}")
         if pair not in ("NM1", "M1M2"):
             raise ValueError(f"Invalid pair: {pair}")
@@ -395,14 +394,96 @@ class TensionSubstrateConstructor(BaseConstructor):
         self.n_anchors = n_anchors
         self.fit_full_blocks = bool(fit_full_blocks)
         self.requires_m2 = pair == "M1M2"
+        self.gate_diagnostics_: Optional[Dict[str, float]] = None
         if pair == "M1M2":
-            self.name = "Z_Tension_M1M2"
+            self.name = "Z_Tension_Gated_M1M2" if variant == "gated" else "Z_Tension_M1M2"
         elif variant == "full":
             self.name = "Z_Tension"
+        elif variant == "gated":
+            self.name = "Z_Tension_Gated"
         elif variant == "G_only":
             self.name = "Z_G_only"
         else:
             self.name = "Z_Tension_Shuffled"
+
+    def _fit_oof_gates(
+        self,
+        As: np.ndarray,
+        Bs: np.ndarray,
+        k_cca: int,
+        k_cob: int,
+    ) -> Tuple[np.ndarray, List[float], Dict[str, float]]:
+        """Estimate unsupervised block reliability gates via train-only 3-fold CV."""
+        n = As.shape[0]
+        n_splits = min(3, max(2, n // 4))
+        if n < 6:
+            w_cob = np.zeros(k_cob, dtype=np.float64)
+            diag = {
+                "r2_oof_b2a": 0.0,
+                "r2_oof_a2b": 0.0,
+                "w_res_a": 0.0,
+                "w_res_b": 0.0,
+                "mean_c_oof_top4": 0.0,
+                "w_cob_block": 0.0,
+            }
+            return w_cob, [0.0, 0.0, 0.0, 1.0], diag
+
+        kf = KFold(n_splits=n_splits, shuffle=True, random_state=self.seed)
+        sse_b2a = 0.0
+        sst_a = 0.0
+        sse_a2b = 0.0
+        sst_b = 0.0
+        c_oof_folds: List[np.ndarray] = []
+
+        for i_tr, i_val in kf.split(As):
+            A_itr, A_ival = As[i_tr], As[i_val]
+            B_itr, B_ival = Bs[i_tr], Bs[i_val]
+
+            rb2a = fit_fast_ridge_loocv(B_itr, A_itr, alphas=ALPHAS)
+            ra2b = fit_fast_ridge_loocv(A_itr, B_itr, alphas=ALPHAS)
+            pred_a = predict_fast_ridge(B_ival, rb2a)
+            pred_b = predict_fast_ridge(A_ival, ra2b)
+
+            mu_a = A_itr.mean(axis=0, keepdims=True)
+            mu_b = B_itr.mean(axis=0, keepdims=True)
+            sse_b2a += float(np.sum((A_ival - pred_a) ** 2))
+            sst_a += float(np.sum((A_ival - mu_a) ** 2))
+            sse_a2b += float(np.sum((B_ival - pred_b) ** 2))
+            sst_b += float(np.sum((B_ival - mu_b) ** 2))
+
+            mx, my, Wx, Wy, _ = _fit_rcca(A_itr, B_itr, k_cca, reg=self.reg)
+            ua_v = (A_ival - mx) @ Wx
+            ub_v = (B_ival - my) @ Wy
+            corrs_f = np.zeros(k_cob, dtype=np.float64)
+            for j in range(k_cob):
+                xj = ua_v[:, j] - ua_v[:, j].mean()
+                yj = ub_v[:, j] - ub_v[:, j].mean()
+                denom = float(np.linalg.norm(xj) * np.linalg.norm(yj))
+                if denom > 1e-12:
+                    corrs_f[j] = float(np.dot(xj, yj) / denom)
+            c_oof_folds.append(corrs_f)
+
+        r2_oof_b2a = 1.0 - sse_b2a / max(sst_a, 1e-12)
+        r2_oof_a2b = 1.0 - sse_a2b / max(sst_b, 1e-12)
+        w_res_a = float(np.clip(r2_oof_b2a / (r2_oof_b2a + 0.05), 0.0, 1.0)) if r2_oof_b2a > 0.0 else 0.0
+        w_res_b = float(np.clip(r2_oof_a2b / (r2_oof_a2b + 0.05), 0.0, 1.0)) if r2_oof_a2b > 0.0 else 0.0
+
+        c_oof = np.clip(np.mean(c_oof_folds, axis=0), 0.0, 1.0)
+        w_cob_oof = np.sqrt(np.maximum(0.0, c_oof) * np.maximum(0.0, 1.0 - c_oof)) / np.sqrt(
+            2.0 * np.maximum(1.0 - c_oof, 0.05)
+        )
+        mean_c_top4 = float(np.mean(c_oof[: min(4, k_cob)])) if k_cob > 0 else 0.0
+        w_cob_block = 1.0 if mean_c_top4 > 0.05 else 0.0
+
+        diag = {
+            "r2_oof_b2a": float(r2_oof_b2a),
+            "r2_oof_a2b": float(r2_oof_a2b),
+            "w_res_a": w_res_a,
+            "w_res_b": w_res_b,
+            "mean_c_oof_top4": mean_c_top4,
+            "w_cob_block": w_cob_block,
+        }
+        return w_cob_oof, [w_cob_block, w_res_a, w_res_b, 1.0], diag
 
     def _compute_raw_tension(
         self,
@@ -413,12 +494,16 @@ class TensionSubstrateConstructor(BaseConstructor):
         fit: bool,
     ) -> np.ndarray:
         k_cob = min(32, ua.shape[1])
-        corrs = self._corrs[:k_cob]
-        w_cob = np.sqrt(
-            np.maximum(0.0, corrs) * np.maximum(0.0, 1.0 - corrs)
-        )
-        denom = np.sqrt(2.0 * np.maximum(1.0 - corrs, 0.05))
-        coboundary = (ua[:, :k_cob] - ub[:, :k_cob]) * (w_cob / denom)[None, :]
+        if self.variant == "gated" and self._w_cob_oof is not None:
+            cob_weights = self._w_cob_oof[:k_cob]
+        else:
+            corrs = self._corrs[:k_cob]
+            w_cob = np.sqrt(
+                np.maximum(0.0, corrs) * np.maximum(0.0, 1.0 - corrs)
+            )
+            denom = np.sqrt(2.0 * np.maximum(1.0 - corrs, 0.05))
+            cob_weights = w_cob / denom
+        coboundary = (ua[:, :k_cob] - ub[:, :k_cob]) * cob_weights[None, :]
 
         if fit:
             self._r_b_to_a = fit_fast_ridge_loocv(Bs, As, alphas=ALPHAS)
@@ -431,18 +516,19 @@ class TensionSubstrateConstructor(BaseConstructor):
         )
 
         blocks = [coboundary, res_a, res_b, rel_diff]
+        bw = self._block_weights if self.variant == "gated" else [1.0, 1.0, 1.0, 1.0]
         if fit:
             self._block_scales: List[Tuple[np.ndarray, float]] = []
             scaled_blocks = []
-            for blk in blocks:
+            for blk, weight in zip(blocks, bw):
                 blk_mean, scale, norm_blk = _fit_spectral_block(blk)
                 self._block_scales.append((blk_mean, scale))
-                scaled_blocks.append(norm_blk)
+                scaled_blocks.append(norm_blk * weight)
             return np.hstack(scaled_blocks)
         else:
             scaled_blocks = [
-                _apply_spectral_block(blk, blk_mean, scale)
-                for blk, (blk_mean, scale) in zip(blocks, self._block_scales)
+                _apply_spectral_block(blk, blk_mean, scale) * weight
+                for blk, (blk_mean, scale), weight in zip(blocks, self._block_scales, bw)
             ]
             return np.hstack(scaled_blocks)
 
@@ -478,7 +564,14 @@ class TensionSubstrateConstructor(BaseConstructor):
         ua = (As - self._mx) @ self._Wx
         ub = (Bs - self._my) @ self._Wy
 
+        self._w_cob_oof: Optional[np.ndarray] = None
+        self._block_weights: List[float] = [1.0, 1.0, 1.0, 1.0]
         if self._k_T > 0:
+            if self.variant == "gated":
+                k_cob = min(32, ua.shape[1])
+                self._w_cob_oof, self._block_weights, self.gate_diagnostics_ = (
+                    self._fit_oof_gates(As, Bs, k_cca=k_cca, k_cob=k_cob)
+                )
             rng = np.random.default_rng(self.seed)
             n_anc = min(self.n_anchors, As.shape[0])
             anc_idx = rng.choice(As.shape[0], size=n_anc, replace=False)
@@ -584,6 +677,7 @@ def build_constructor_suite(
     include_m2: bool = True,
     seed: int = 42,
     fit_full_blocks: bool = False,
+    include_gated: bool = False,
 ) -> List[BaseConstructor]:
     """Return the pre-registered suite of constructors + all 5 mandatory controls + ablations."""
     suite: List[BaseConstructor] = [
@@ -597,6 +691,16 @@ def build_constructor_suite(
         LocalGateNullConstructor(capacity, seed=seed),
         TensionSubstrateConstructor(capacity, variant="full", pair="NM1", seed=seed, fit_full_blocks=fit_full_blocks),
     ]
+    if include_gated:
+        suite.append(
+            TensionSubstrateConstructor(
+                capacity,
+                variant="gated",
+                pair="NM1",
+                seed=seed,
+                fit_full_blocks=fit_full_blocks,
+            )
+        )
     if include_m2:
         suite.extend(
             [

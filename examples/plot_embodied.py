@@ -244,11 +244,138 @@ def plot_diagnostics(receipt: dict) -> None:
     plt.close(fig)
 
 
+def plot_triad_concordance(receipt: dict) -> None:
+    triad_in = receipt["exp4_triad_area2_body_rnn"]["exp4a_active_vs_passive_post"]
+    triad_ood = receipt["exp4_triad_area2_body_rnn"]["exp4b_ood_leave_2_dirs_post"]
+    abl_2b = receipt["exp2b_block_ablation"]["exp2b_post_onset"]["variants"]
+    abl_2a = receipt["exp2b_block_ablation"]["exp2a_causal_future"]["variants"]
+
+    fig, axes = plt.subplots(1, 3, figsize=(14.2, 4.45), gridspec_kw={"width_ratios": [1.05, 1.32, 1.05]})
+    fig.subplots_adjust(left=0.05, right=0.985, top=0.83, bottom=0.23, wspace=0.28)
+
+    # Panel A: 3-Way Concordance Geometry (Raw vs Body-Conditioned)
+    ax = axes[0]
+    pg = triad_in["pairwise_geometry"]
+    bc = triad_in["body_conditioned_concordance"]
+    geom_labels = ["Brain–Body", "Brain–RNN", "Body–RNN", "Brain⊥Body\n↔ RNN⊥Body"]
+    cka_vals = [
+        pg["Brain_Body"]["linear_cka"],
+        pg["Brain_RNN"]["linear_cka"],
+        pg["Body_RNN"]["linear_cka"],
+        bc["residual_linear_cka"],
+    ]
+    rdm_vals = [
+        pg["Brain_Body"]["rdm_spearman"],
+        pg["Brain_RNN"]["rdm_spearman"],
+        pg["Body_RNN"]["rdm_spearman"],
+        bc["residual_rdm_spearman"],
+    ]
+    xg = np.arange(len(geom_labels))
+    wg = 0.36
+    rg1 = ax.bar(xg - wg / 2, cka_vals, wg, label="Linear CKA", color=OI["blue"], edgecolor="white", linewidth=0.5)
+    rg2 = ax.bar(xg + wg / 2, rdm_vals, wg, label="RDM Spearman", color=OI["orange"], edgecolor="white", linewidth=0.5)
+    _annotate_bars(ax, rg1, fmt="{:.3f}", dy=0.008, fontsize=6.4)
+    _annotate_bars(ax, rg2, fmt="{:.3f}", dy=0.008, fontsize=6.4)
+    med_pct = 100.0 * bc["body_mediated_cka_frac"]
+    ax.annotate(
+        f"{med_pct:.1f}% body-\nmediated",
+        xy=(3 - wg / 2, cka_vals[3] + 0.025),
+        xytext=(2.95, 0.24),
+        fontsize=7.2,
+        fontweight="bold",
+        color=OI["vermilion"],
+        ha="center",
+        arrowprops=dict(arrowstyle="->", color=OI["vermilion"], lw=0.9),
+    )
+    ax.set_xticks(xg)
+    ax.set_xticklabels(geom_labels, rotation=16, ha="right")
+    ax.set_ylim(0.0, 0.39)
+    ax.set_ylabel("Alignment Score")
+    ax.set_title("A. 3-Way Geometry & Body Mediation")
+    ax.legend(frameon=False, loc="upper right")
+    ax.grid(axis="y", color="#E5E5E5", linewidth=0.6, zorder=0)
+    ax.set_axisbelow(True)
+
+    # Panel B: 3-Way Active vs Passive AUCC (In-Dist vs Leave-2-Dirs OOD)
+    ax = axes[1]
+    keys_b = [
+        ("Brain_only", "Brain\nonly"),
+        ("Body_only", "Body\nonly"),
+        ("RNN_only", "RNN\nonly"),
+        ("Consensus_CCA_Brain_RNN", "CCA\n(Br,RNN)"),
+        ("Z_Tension_Brain_RNN", "Z_Tens.\n(Br,RNN)"),
+        ("Z_Tension_Gated_Brain_RNN", "Z_Gated\n(Br,RNN)"),
+        ("Z_Tension_Gated_BrainPlusBody_RNN", "Z_Gated\n(Br+Bd,RNN)"),
+    ]
+    in_vals = [triad_in["models"][k]["aucc_r2_mean"] for k, _ in keys_b]
+    ood_vals = [triad_ood["models"][k]["aucc_r2_mean"] for k, _ in keys_b]
+    xb = np.arange(len(keys_b))
+    rb1 = ax.bar(xb - wg / 2, in_vals, wg, label="In-dist. (Exp 4a, 5-fold)", color=OI["blue"], edgecolor="white", linewidth=0.5)
+    rb2 = ax.bar(xb + wg / 2, ood_vals, wg, label="OOD (Exp 4b, leave-2-dirs)", color=OI["vermilion"], edgecolor="white", linewidth=0.5)
+    ax.axhline(0.0, color=OI["black"], linewidth=0.8)
+    _annotate_bars(ax, rb1, fmt="{:.2f}", dy=0.015, fontsize=6.0)
+    _annotate_bars(ax, rb2, fmt="{:.2f}", dy=0.015, fontsize=6.0)
+    ax.set_xticks(xb)
+    ax.set_xticklabels([lbl for _, lbl in keys_b], fontsize=7.6)
+    ax.set_ylim(-0.11, 0.87)
+    ax.set_ylabel("Matched-capacity AUCC ($R^2$)")
+    ax.set_title("B. 3-Way Active vs. Passive ([+20, +160] ms)")
+    ax.legend(frameon=False, loc="upper right")
+    ax.grid(axis="y", color="#E5E5E5", linewidth=0.6, zorder=0)
+    ax.set_axisbelow(True)
+
+    # Panel C: Unsupervised OOF Gating Ablation (Exp 2b post & Exp 2a causal)
+    ax = axes[2]
+    keys_c = [
+        ("G_only", "G only\n(CCA)"),
+        ("G_plus_ResA", "G + ResA\n(oracle)"),
+        ("Z_Tension_Full", "Z_Tension\n(4-blk)"),
+        ("Z_Tension_Gated", "Z_Tension\n(OOF gated)"),
+    ]
+    c2b = [abl_2b[k]["aucc_r2_mean"] for k, _ in keys_c]
+    s2b = [abl_2b[k]["aucc_r2_std"] for k, _ in keys_c]
+    c2a = [abl_2a[k]["aucc_r2_mean"] for k, _ in keys_c]
+    s2a = [abl_2a[k]["aucc_r2_std"] for k, _ in keys_c]
+    xc = np.arange(len(keys_c))
+    rc1 = ax.bar(xc - wg / 2, c2b, wg, yerr=s2b, capsize=2.5, error_kw={"lw": 0.9, "ecolor": "#333333"},
+                 label="Exp 2b (active/passive)", color=OI["green"], edgecolor="white", linewidth=0.5)
+    rc2 = ax.bar(xc + wg / 2, c2a, wg, yerr=s2a, capsize=2.5, error_kw={"lw": 0.9, "ecolor": "#333333"},
+                 label="Exp 2a (future vel+force)", color=OI["orange"], edgecolor="white", linewidth=0.5)
+    for rect, err in zip(rc1, s2b):
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + err + 0.015,
+                f"{rect.get_height():.2f}", ha="center", va="bottom", fontsize=6.4, color=OI["black"])
+    for rect, err in zip(rc2, s2a):
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + err + 0.015,
+                f"{rect.get_height():.2f}", ha="center", va="bottom", fontsize=6.4, color=OI["black"])
+    ax.set_xticks(xc)
+    ax.set_xticklabels([lbl for _, lbl in keys_c], fontsize=8.0)
+    ax.set_ylim(0.0, 0.95)
+    ax.set_ylabel("Matched-capacity AUCC ($R^2$, mean ± std)")
+    ax.set_title("C. Unsupervised OOF Gating Diagnostic")
+    ax.legend(frameon=False, loc="upper right")
+    ax.grid(axis="y", color="#E5E5E5", linewidth=0.6, zorder=0)
+    ax.set_axisbelow(True)
+
+    fig.suptitle(
+        "3-Way Brain / Body / Learned Sensorimotor RNN Concordance on NLB'21 Area2_Bump (n = 364 trials)",
+        fontsize=11.5,
+        fontweight="bold",
+        y=0.96,
+    )
+    for ext in ("svg", "png"):
+        fig.savefig(FIG_DIR / f"embodied_triad_concordance.{ext}", bbox_inches="tight", dpi=300)
+    plt.close(fig)
+
+
 def main() -> None:
     receipt = json.loads(RECEIPT_PATH.read_text(encoding="utf-8"))
     plot_area2_bump(receipt)
     plot_diagnostics(receipt)
-    print("Generated embodied_area2_bump.{svg,png} and embodied_diagnostics.{svg,png} in docs/figures/")
+    plot_triad_concordance(receipt)
+    print(
+        "Generated embodied_area2_bump.{svg,png}, embodied_diagnostics.{svg,png}, "
+        "and embodied_triad_concordance.{svg,png} in docs/figures/"
+    )
 
 
 if __name__ == "__main__":

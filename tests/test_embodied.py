@@ -7,6 +7,7 @@ import unittest
 import numpy as np
 
 from genesis_core.embodied.arm2link import inverse_dynamics_2link_features, simulate_bumped_arm_dataset
+from genesis_core.embodied.sensorimotor_model import SensorimotorForwardRNN
 from genesis_core.embodied.spectral_rsa import (
     audit_spectral_rsa,
     centered_midranks,
@@ -118,6 +119,36 @@ class EmbodiedTests(unittest.TestCase):
             last["unbalanced"]["mean_a2"],
             last["balanced"]["mean_a2"],
         )
+
+    def test_sensorimotor_forward_rnn_bptt_trains_cleanly(self) -> None:
+        rng = np.random.default_rng(19)
+        n, T, d_in = 64, 12, 4
+        t = np.linspace(0.0, 2.0 * np.pi, T)
+        phases = rng.uniform(0.0, 2.0 * np.pi, size=(n, 1))
+        X = np.stack(
+            [
+                np.sin(t[None, :] + phases),
+                np.cos(t[None, :] + phases),
+                np.sin(2.0 * t[None, :] + 0.5 * phases),
+                np.cos(2.0 * t[None, :] + 0.5 * phases),
+            ],
+            axis=2,
+        )
+        Y = X[:, 1:, :2]
+
+        rnn = SensorimotorForwardRNN(in_dim=d_in, out_dim=2, hidden_dim=16, seed=19)
+        info = rnn.fit(X[:48], Y[:48], epochs=80, lr=1e-2, batch_size=24)
+        hist = info["train_loss_history"]
+        self.assertLess(hist[-1], hist[0] * 0.15)
+        H_te = rnn.encode(X[48:])
+        self.assertEqual(H_te.shape, (16, T, 16))
+        self.assertTrue(np.all(np.isfinite(H_te)))
+        self.assertGreater(rnn.score_r2(X[48:], Y[48:]), 0.85)
+
+        # Determinism check
+        rnn2 = SensorimotorForwardRNN(in_dim=d_in, out_dim=2, hidden_dim=16, seed=19)
+        rnn2.fit(X[:48], Y[:48], epochs=80, lr=1e-2, batch_size=24)
+        np.testing.assert_allclose(rnn2.encode(X[48:]), H_te, atol=1e-12)
 
 
 if __name__ == "__main__":

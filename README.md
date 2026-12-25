@@ -1,82 +1,80 @@
 # Genesis
 
-**Auditing paired representations under matched capacity—testing when preserving disagreement beats consensus or concatenation.**
+**Core representation-geometry and matched-capacity auditing engine for paired and 3-way biological/AI representations.**
 
-[**Read the Technical Note**](TECHNICAL_NOTE.md) for static `THINGS-fMRI` experiments, calibration, and negative results.
+Genesis separates its reusable **Core Engine** (`src/genesis_core/`) from its **Empirical Case Studies** ([`docs/audits/`](docs/audits/README.md) and [`TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md)).
 
-## What Genesis does
+## What the Core Engine provides
 
-When comparing or fusing two representations of the same items—two model layers, two training families (e.g., self-supervised vs. vision–language), or brain responses paired with an artificial network—standard fusion methods either collapse onto shared structure (CCA, kernel barycenters) or grow the feature budget via concatenation.
-
-**Genesis** is a dataset-agnostic auditing and probing toolkit that evaluates paired representations $(A, B)$ under a strict, matched-capacity unsupervised contract:
-
-* **Matched-capacity joint probe (`joint_probe` / `audit-pair`):** Compares disagreement-preserving fusion (`Z_Tension`, splitting capacity $c$ between consensus and normalized disagreement blocks) against matched-dimension single-source PCA, consensus baselines (CCA, kernel barycenter, consensus-only ablation), Frobenius-balanced concatenation, mechanism nulls (row-shuffled disagreement and local density gating), and an optional third-view control $C$.
-
-* **Built-in anti-leakage harness:** Every audit enforces zero access to downstream targets $Y$ during representation fitting, runs a label-shuffle canary (with injected-leak verification in `tests/`), and writes a structured JSON receipt.
-
-* **Exact finite-sample & rational diagnostics:** Packages executable source-analysis diagnostics, finite-sample debiasing and covariance restoration, and exact rational-arithmetic effective-rank lower bounds (free of floating-point rounding slack).
+* **Matched-capacity pair auditing (`audit_pair` / `audit-pair`):** Evaluates paired representations $(A, B)$ under a strict fixed-dimension, zero-target-leakage contract comparing `Z_Tension` against single-source PCA, consensus baselines (`CCA`, kernel barycenter), Frobenius-balanced concatenation, mechanism nulls, and optional third-view controls.
+* **Unsupervised OOF-gated disagreement (`Z_Tension_Gated`):** Extends `TensionSubstrateConstructor` (`variant="gated"`) with strictly train-only 3-fold out-of-fold cross-view $R^2$ and canonical-correlation gates (zero access to downstream targets $Y$).
+* **3-way concordance auditing (`audit_triad` / `audit-triad`):** Evaluates $(A, B, M) \to Y$ (e.g., `Brain / Body / Model`) with out-of-fold ridge residualization separating direct `A ↔ M` alignment from `B`-mediated alignment, plus an optional `fold_model_fn` hook for strictly out-of-fold trained neural models.
+* **Built-in anti-leakage & provenance harness:** Enforces exact capacity contracts, runs label-shuffle leakage canaries (with injected-leak verification in `tests/`), writes commit-stamped JSON receipts, and verifies exported artifacts via SHA-256 digests (`verify.py`).
+* **Exact finite-sample & rational diagnostics:** Grounded in the companion theoretical suite:
+  * **`T3-A` (Global RSA geometry):** Exact finite-sample $O(1/n)$ bias expansion, Motif-ANOVA vertex-hubness energy $\eta$, and category-adjustment phase transitions (`genesis_core.embodied.spectral_rsa`).
+  * **`T3-B` (`knn-perm`, companion package):** Exact rational stratified permutation moments (orders 1–4) and non-asymptotic tail bounds for directed $k$-NN graph alignment.
+  * **`S5-U1` (Spectral capacity):** Distribution-free, eigensolver-free lower bounds on expected sample spectral entropy and effective rank (`genesis_core.entropy`, `genesis_core.qualification`).
 
 ## Quickstart
 
-Requires **Python 3.11+** (tested with Python `3.12.10`, NumPy `2.3.5`, SciPy `1.16.2`, and scikit-learn `1.8.0`).
-
-### 1. Install and verify provenance
+Requires **Python 3.11+** (tested with Python `3.12.10`, NumPy `2.3.5`, SciPy `1.16.2`, and scikit-learn `1.8.0`). Zero PyTorch dependency.
 
 ```sh
 python -m pip install -e .
 python verify.py                          # verify SHA-256 digests in PROVENANCE.json
-python -m unittest discover -s tests -v   # run unit, qualification, and leakage-canary tests
+python -m unittest discover -s tests -v   # run unit, qualification, triad, and canary tests
 ```
 
-### 2. Reproduce the core analysis pipeline
+### Reproduce core & case-study pipelines
 
 ```sh
 python -m genesis_core construction       # build and verify core diagnostic constructions
 python -m genesis_core records            # reproduce source-analysis and calibration records
 python -m genesis_core qualification      # run full qualification suite and control checks
-python -m genesis_core embodied-audit     # run closed-loop 2-link arm + Area2_Bump embodied audit
+python -m genesis_core embodied-audit     # run 2-link arm + NLB'21 Area2_Bump 3-way RNN audit
 ```
 
-## Audit your own paired representations
-
-You can run the full matched-capacity control suite on any paired feature matrices `A` and `B` (shape $(n, d_A)$ and $(n, d_B)$ in `.npy`, `.csv`, or `.tsv`) plus downstream targets `Y` (and an optional third-view control `C`, e.g., a second model backbone).
-
-### CLI
+### Audit your own paired or 3-way representations
 
 ```sh
+# 2-way pair audit
 python -m genesis_core audit-pair \
-  --a family_a.npy --b family_b.npy --y targets.npy \
-  --name-a FamilyA --name-b FamilyB \
-  --capacities 2,4,8,16,32 --out receipt.json
-```
+  --a view_a.npy --b view_b.npy --y targets.npy \
+  --name-a ViewA --name-b ViewB \
+  --capacities 2,4,8,16,32 --out pair_receipt.json
 
-### Python API
+# 3-way concordance audit (Brain / Body / Model)
+python -m genesis_core audit-triad \
+  --a brain.npy --b body.npy --m model.npy --y targets.npy \
+  --name-a Brain --name-b Body --name-m Model \
+  --capacities 2,4,8,16,32 --out triad_receipt.json
+```
 
 ```python
-from genesis_core.joint_probe import audit_pair
+from genesis_core.joint_probe import audit_pair, audit_triad
 
-receipt = audit_pair(
-    A,
-    B,
-    Y,
-    C=optional_third_view,
-    capacities=[4, 8, 16, 32],
-    seed=42,
-)
-print(receipt["checks"]["summary_verdict"])
+pair_receipt = audit_pair(A, B, Y, C=optional_third_view, capacities=[4, 8, 16, 32], seed=42)
+triad_receipt = audit_triad(Brain, Body, Model, Y, capacities=[4, 8, 16, 32], seed=42)
+print(triad_receipt["body_conditioned_concordance"])
 ```
 
-The returned `receipt` (and `receipt.json`) records raw pair geometry, matched-capacity probe curves across each requested dimension $c$ (summarized by normalized area under the $\log_2(c)$ curve), control comparisons, and automated leakage-canary pass/fail checks.
+## Empirical Case Studies
+
+| Case Study | Dataset & Question | Headline Finding |
+| :--- | :--- | :--- |
+| [Case Study 1 — `TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md) | Static human `THINGS-fMRI` paired with frozen `DINOv2` / `OpenCLIP` / `SigLIP` | Clean negative: on passive object viewing, 50/50 disagreement trails consensus and dual-vision controls. |
+| [Case Study 2 — `docs/audits/area2_bump_triad.md`](docs/audits/area2_bump_triad.md) | Closed-loop macaque `NLB'21 Area2_Bump`, 2-link arm (`Body`), and self-supervised `SensorimotorForwardRNN` (`Model`) | **92.4%** of raw `Brain–RNN` CKA is body-mediated (`0.266 → 0.020`); kinematics collapse OOD while `Area 2` holds (`0.434`); `T3-A` flags `82.5×` hubness leak on `Brain ↔ RNN`. |
 
 ## Repository layout
 
 | Path | Role |
 | :--- | :--- |
-| [TECHNICAL_NOTE.md](TECHNICAL_NOTE.md) | Full methods, theoretical bounds, synthetic calibration, `THINGS-fMRI` results, and negative results |
-| [examples/plot_embodied.py](examples/plot_embodied.py) | Regenerates `docs/figures/embodied_*.{svg,png}` from the bundled receipt |
-| [src/genesis_core/](src/genesis_core/) | Source diagnostics, finite-sample debiasing/restoration, rational rank bounds, `joint_probe` (`audit-pair`), and closed-loop `embodied` audit |
-| [tests/](tests/) | Unit, qualification, and leakage-canary tests |
-| [PROVENANCE.json](PROVENANCE.json) | Source snapshot and SHA-256 digests verified by `python verify.py` |
+| `src/genesis_core/` | **Core Engine:** `joint_probe` (`audit_pair`, `audit_triad`, `Z_Tension_Gated`), `embodied` (`SensorimotorForwardRNN`, `spectral_rsa`, `area2_bump`, `arm2link`), source diagnostics, and rational bounds |
+| [`docs/audits/`](docs/audits/README.md) | **Empirical Case Studies** index and closed-loop `Area2_Bump` 3-way audit report |
+| [`TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md) | Core methodology, synthetic calibration, and Case Study 1 (`THINGS-fMRI`) |
+| [`examples/plot_embodied.py`](examples/plot_embodied.py) | Regenerates `docs/figures/embodied_*.{svg,png}` from the bundled receipt |
+| `tests/` | Unit, qualification, triad, OOF-gating, RNN BPTT, and leakage-canary tests |
+| [`PROVENANCE.json`](PROVENANCE.json) | Source snapshot and SHA-256 digests verified by `python verify.py` |
 
 ## License
 

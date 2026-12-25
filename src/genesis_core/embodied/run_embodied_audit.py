@@ -17,8 +17,10 @@ from ..joint_probe.audit_pair import (
     check_capacity_contract,
     verify_no_target_leakage,
 )
+from ..joint_probe.audit_triad import audit_triad
 from ..joint_probe.constructors import (
     ALPHAS,
+    TensionSubstrateConstructor,
     _apply_pca_proj,
     _apply_scaler,
     _apply_spectral_block,
@@ -38,6 +40,7 @@ from ..joint_probe.metrics import (
 )
 from .area2_bump import DEFAULT_CACHE_PATH, load_area2_bump
 from .arm2link import inverse_dynamics_2link_features, simulate_bumped_arm_dataset
+from .sensorimotor_model import make_oof_rnn_provider
 from .spectral_rsa import (
     audit_spectral_rsa,
     centered_midranks,
@@ -321,7 +324,7 @@ def _run_tension_block_ablation(
     n_splits: int = 5,
     seed: int = 42,
 ) -> Dict[str, Any]:
-    """Unsupervised ablation isolating each of Z_Tension's four disagreement blocks."""
+    """Unsupervised ablation isolating each of Z_Tension's four disagreement blocks plus Z_Tension_Gated."""
     caps = list(capacities)
     max_cap = max(caps)
     kf = KFold(n_splits=n_splits, shuffle=True, random_state=seed)
@@ -333,14 +336,24 @@ def _run_tension_block_ablation(
         "Block_RelDiff",
         "G_plus_ResA",
         "Z_Tension_Full",
+        "Z_Tension_Gated",
     ]
     fold_r2: Dict[str, List[List[float]]] = {v: [] for v in variant_names}
     fold_aucc: Dict[str, List[float]] = {v: [] for v in variant_names}
+    gate_diags: List[Dict[str, float]] = []
 
     for f_idx, (tr_idx, te_idx) in enumerate(kf.split(A)):
         blocks = _fit_transform_tension_blocks(
             A[tr_idx], B[tr_idx], A[te_idx], B[te_idx], max_cap=max_cap, seed=seed + f_idx
         )
+        gated_ctor = TensionSubstrateConstructor(
+            max_cap, variant="gated", pair="NM1", seed=seed + f_idx, fit_full_blocks=True
+        )
+        zg_tr_full = gated_ctor.fit_transform(A[tr_idx], B[tr_idx])
+        zg_te_full = gated_ctor.transform(A[te_idx], B[te_idx])
+        if gated_ctor.gate_diagnostics_ is not None:
+            gate_diags.append(gated_ctor.gate_diagnostics_)
+
         Y_tr, Y_te = Y[tr_idx], Y[te_idx]
         for v in variant_names:
             if v == "G_plus_ResA":
@@ -348,6 +361,9 @@ def _run_tension_block_ablation(
                 is_split = True
             elif v == "Z_Tension_Full":
                 Z_tr_full, Z_te_full = blocks["_G_AllT_full"]
+                is_split = True
+            elif v == "Z_Tension_Gated":
+                Z_tr_full, Z_te_full = zg_tr_full, zg_te_full
                 is_split = True
             else:
                 Z_tr_full, Z_te_full = blocks[v]
@@ -372,7 +388,7 @@ def _run_tension_block_ablation(
             "aucc_r2_std": float(aucc_arr.std()),
         }
 
-    # Leakage canaries on Block_ResA and G_plus_ResA
+    # Leakage canaries on Block_ResA, G_plus_ResA, and Z_Tension_Gated
     def _res_a_factory(a_tr, b_tr, a_te, b_te, _y_tr, _y_te):
         return _fit_transform_tension_blocks(a_tr, b_tr, a_te, b_te, max_cap=max_cap, seed=seed)["Block_ResA"]
 
@@ -380,11 +396,65 @@ def _run_tension_block_ablation(
         zt, ze = _fit_transform_tension_blocks(a_tr, b_tr, a_te, b_te, max_cap=max_cap, seed=seed)["_G_ResA_full"]
         return _slice_half_pair(zt, max_cap, max_cap), _slice_half_pair(ze, max_cap, max_cap)
 
+    def _gated_factory(a_tr, b_tr, a_te, b_te, _y_tr, _y_te):
+        ct = TensionSubstrateConstructor(max_cap, variant="gated", pair="NM1", seed=seed, fit_full_blocks=True)
+        return ct.fit_transform(a_tr, b_tr), ct.transform(a_te, b_te)
+
     canaries = {
         "Block_ResA": verify_no_target_leakage(_res_a_factory, A, B, Y, seed=seed + 211),
         "G_plus_ResA": verify_no_target_leakage(_g_res_a_factory, A, B, Y, seed=seed + 223),
+        "Z_Tension_Gated": verify_no_target_leakage(_gated_factory, A, B, Y, seed=seed + 227),
     }
-    return {"capacities": caps, "variants": variants_out, "canaries": canaries}
+    avg_gates = (
+        {k: float(np.mean([d[k] for d in gate_diags])) for k in gate_diags[0]}
+        if gate_diags
+        else {}
+    )
+    return {
+        "capacities": caps,
+        "variants": variants_out,
+        "gate_diagnostics": avg_gates,
+        "canaries": canaries,
+    }
+
+
+def _print_triad_summary(title: str, res: Dict[str, Any]) -> None:
+    print(f"\n=== {title} ===")
+    if "model_training_summary" in res:
+        ms = res["model_training_summary"]["mean"]
+        print(
+            f"  RNN dynamics OOF R^2={ms['test_dyn_r2']:.4f} "
+            f"(vel={ms['test_vel_r2']:.4f}, force={ms['test_force_r2']:.4f}, "
+            f"train={ms['train_dyn_r2']:.4f})"
+        )
+    print(
+        f"  leakage canary shuffled R^2={res['leakage_canary']['shuffled_target_r2']:.4f} "
+        f"(pass={res['leakage_canary']['passed']})"
+    )
+    for pk, pg in res["pairwise_geometry"].items():
+        print(
+            f"  geom[{pk:<12}]: CKA={pg['linear_cka']:.3f} | RDM={pg['rdm_spearman']:.3f} | "
+            f"kNN15={pg['knn15_jaccard']:.3f}"
+        )
+    bc = res["body_conditioned_concordance"]
+    print(
+        f"  body-conditioned (A⊥B vs M⊥B): CKA={bc['residual_linear_cka']:.3f} | "
+        f"RDM={bc['residual_rdm_spearman']:.3f} | kNN15={bc['residual_knn15_jaccard']:.3f} | "
+        f"body_mediated_cka_frac={bc['body_mediated_cka_frac']:.3f}"
+    )
+    for gk, gd in res["gate_diagnostics"].items():
+        if gd:
+            print(
+                f"  gates[{gk}]: r2_b2a={gd['r2_oof_b2a']:.3f} (w={gd['w_res_a']:.2f}) | "
+                f"r2_a2b={gd['r2_oof_a2b']:.3f} (w={gd['w_res_b']:.2f}) | "
+                f"c_top4={gd['mean_c_oof_top4']:.3f} (w_cob={gd['w_cob_block']:.1f})"
+            )
+    print(f"  {'Model':<38} {'AUCC':>8} {'Std':>7} {'EffRank':>8}")
+    for name, m in res["models"].items():
+        print(
+            f"  {name:<38} {m['aucc_r2_mean']:>8.4f} {m['aucc_r2_std']:>7.4f} "
+            f"{m['effective_rank_at_max_c']:>8.2f}"
+        )
 
 
 def run_embodied_audit(
@@ -652,6 +722,97 @@ def run_embodied_audit(
     out["exp3_area2_t3a_spectral_rsa"] = spec_res
     out["exp3_euclidean_check"] = euc_check
     _print_spectral_summary("Exp 3 — Dual-Side T3-A Spectral RSA (Area2 vs. Proprio2Link)", spec_res, euc_check)
+
+    # Experiment 4: True 3-Way Brain / Body / Learned Sensorimotor RNN Concordance
+    oof_cache: Dict[str, np.ndarray] = {}
+    base_rnn_post = make_oof_rnn_provider(data, window_start=6, window_end=13, hidden_dim=32, epochs=90, seed=seed)
+
+    def _rnn_post_capturing(tr_idx: np.ndarray, te_idx: np.ndarray, fold_idx: int):
+        M_tr, M_te, meta = base_rnn_post(tr_idx, te_idx, fold_idx)
+        if "M_oof_post" not in oof_cache:
+            oof_cache["M_oof_post"] = np.zeros((n_trials, M_te.shape[1]), dtype=np.float64)
+        oof_cache["M_oof_post"][te_idx] = M_te
+        return M_tr, M_te, meta
+
+    exp4a = audit_triad(
+        A_post,
+        B_post,
+        M=None,
+        Y=Y_2b,
+        capacities=[2, 4, 8, 16, 32],
+        n_splits=5,
+        seed=seed,
+        name_a="Brain",
+        name_b="Body",
+        name_m="RNN",
+        fold_model_fn=_rnn_post_capturing,
+    )
+    _print_triad_summary("Exp 4a — 3-Way Brain/Body/RNN Active vs. Passive ([+20, +160] ms)", exp4a)
+
+    # Leave-2-directions-out OOD splits (same 4 disjoint pairs as Exp 2b OOD)
+    ood_groups = [(0, 1), (2, 3), (4, 5), (6, 7)]
+    ood_splits = [
+        (
+            np.where(~np.isin(data["directions"], g))[0],
+            np.where(np.isin(data["directions"], g))[0],
+        )
+        for g in ood_groups
+    ]
+    exp4b = audit_triad(
+        A_post,
+        B_post,
+        M=None,
+        Y=Y_2b,
+        capacities=[2, 4, 8, 16, 32],
+        custom_splits=ood_splits,
+        seed=seed,
+        name_a="Brain",
+        name_b="Body",
+        name_m="RNN",
+        fold_model_fn=make_oof_rnn_provider(data, window_start=6, window_end=13, hidden_dim=32, epochs=90, seed=seed + 13),
+    )
+    _print_triad_summary("Exp 4b — 3-Way OOD Leave-2-Dirs ([+20, +160] ms, is_passive)", exp4b)
+
+    exp4c = audit_triad(
+        A_2a,
+        B_2a,
+        M=None,
+        Y=Y_2a,
+        capacities=[2, 4, 8, 16, 32],
+        n_splits=5,
+        seed=seed,
+        name_a="Brain",
+        name_b="Body",
+        name_m="RNN",
+        fold_model_fn=make_oof_rnn_provider(data, window_start=0, window_end=9, hidden_dim=32, epochs=90, seed=seed + 29),
+    )
+    _print_triad_summary("Exp 4c — 3-Way Causal Future Dynamics ([-100, +80] -> [+100, +260] ms)", exp4c)
+
+    # T3-A spectral RSA check on Brain (Area2 cosine) vs. learned RNN hidden states (Euclidean)
+    M_oof_post = oof_cache["M_oof_post"]
+    exp4d = audit_spectral_rsa(
+        A_post,
+        M_oof_post,
+        labels=data["directions"],
+        metric_x="cosine",
+        metric_y="euclidean",
+        sample_sizes=[32, 64, 128, 256, n_trials],
+        n_classes=8,
+        n_subsamples=15,
+        n_perms=60,
+        seed=seed,
+    )
+    _print_spectral_summary(
+        "Exp 4d — Dual-Side T3-A Spectral RSA (Brain vs. Learned RNN)",
+        exp4d,
+        euc_check,
+    )
+    out["exp4_triad_area2_body_rnn"] = {
+        "exp4a_active_vs_passive_post": exp4a,
+        "exp4b_ood_leave_2_dirs_post": exp4b,
+        "exp4c_causal_future_dynamics": exp4c,
+        "exp4d_brain_model_spectral_rsa": exp4d,
+    }
 
     out_file = Path(out_path) if out_path is not None else DEFAULT_RECEIPT_PATH
     out_file.parent.mkdir(parents=True, exist_ok=True)
