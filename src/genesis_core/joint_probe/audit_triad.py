@@ -19,6 +19,7 @@ from .audit_pair import (
 )
 from .constructors import (
     ALPHAS,
+    AdaptiveTensionConstructor,
     ConcatConstructor,
     ConsensusCCAConstructor,
     SingleViewConstructor,
@@ -178,14 +179,16 @@ def audit_triad(
     m_cat_am = f"Concat_{name_a}_{name_m}"
     m_zt_am = f"Z_Tension_{name_a}_{name_m}"
     m_zg_am = f"Z_Tension_Gated_{name_a}_{name_m}"
+    m_za_am = f"Z_Adaptive_{name_a}_{name_m}"
     m_zs_am = f"Z_Tension_Shuffled_{name_a}_{name_m}"
     m_cat_abm = f"Concat_{name_a}_{name_b}_{name_m}"
     m_cca_abm = f"Consensus_CCA_{name_a}Plus{name_b}_{name_m}"
     m_zg_abm = f"Z_Tension_Gated_{name_a}Plus{name_b}_{name_m}"
+    m_za_abm = f"Z_Adaptive_{name_a}Plus{name_b}_{name_m}"
     model_names = [
         m_a, m_b, m_m,
-        m_cca_am, m_cat_am, m_zt_am, m_zg_am, m_zs_am,
-        m_cat_abm, m_cca_abm, m_zg_abm,
+        m_cca_am, m_cat_am, m_zt_am, m_zg_am, m_za_am, m_zs_am,
+        m_cat_abm, m_cca_abm, m_zg_abm, m_za_abm,
     ]
 
     fold_r2: Dict[str, List[List[float]]] = {k: [] for k in model_names}
@@ -194,6 +197,8 @@ def audit_triad(
     fold_eff_rank: Dict[str, List[float]] = {k: [] for k in model_names}
     gate_diags_am: List[Dict[str, float]] = []
     gate_diags_abm: List[Dict[str, float]] = []
+    adaptive_diags_am: List[Dict[str, float]] = []
+    adaptive_diags_abm: List[Dict[str, float]] = []
     fold_model_meta: List[Dict[str, Any]] = []
 
     # Collect strictly OOF representations for geometry & body-conditioned concordance
@@ -252,9 +257,11 @@ def audit_triad(
         c_cat_am = ConcatConstructor(max_cap, mode="NM1", seed=f_seed)
         c_zt_am = TensionSubstrateConstructor(max_cap, variant="full", pair="NM1", seed=f_seed, fit_full_blocks=True)
         c_zg_am = TensionSubstrateConstructor(max_cap, variant="gated", pair="NM1", seed=f_seed, fit_full_blocks=True)
+        c_za_am = AdaptiveTensionConstructor(max_cap, seed=f_seed, fit_full_blocks=True)
         c_zs_am = TensionSubstrateConstructor(max_cap, variant="shuffled_T", pair="NM1", seed=f_seed, fit_full_blocks=True)
         c_cca_abm = ConsensusCCAConstructor(max_cap, seed=f_seed)
         c_zg_abm = TensionSubstrateConstructor(max_cap, variant="gated", pair="NM1", seed=f_seed, fit_full_blocks=True)
+        c_za_abm = AdaptiveTensionConstructor(max_cap, seed=f_seed, fit_full_blocks=True)
 
         Z_cat_abm_tr, Z_cat_abm_te = _fit_concat_three_way(A_tr, B_tr, M_tr, A_te, B_te, M_te, max_cap)
 
@@ -266,16 +273,22 @@ def audit_triad(
             (m_cat_am, c_cat_am, c_cat_am.fit_transform(A_tr, M_tr), c_cat_am.transform(A_te, M_te)),
             (m_zt_am, c_zt_am, c_zt_am.fit_transform(A_tr, M_tr), c_zt_am.transform(A_te, M_te)),
             (m_zg_am, c_zg_am, c_zg_am.fit_transform(A_tr, M_tr), c_zg_am.transform(A_te, M_te)),
+            (m_za_am, c_za_am, c_za_am.fit_transform(A_tr, M_tr), c_za_am.transform(A_te, M_te)),
             (m_zs_am, c_zs_am, c_zs_am.fit_transform(A_tr, M_tr), c_zs_am.transform(A_te, M_te)),
             (m_cat_abm, None, Z_cat_abm_tr, Z_cat_abm_te),
             (m_cca_abm, c_cca_abm, c_cca_abm.fit_transform(AB_tr, M_tr), c_cca_abm.transform(AB_te, M_te)),
             (m_zg_abm, c_zg_abm, c_zg_abm.fit_transform(AB_tr, M_tr), c_zg_abm.transform(AB_te, M_te)),
+            (m_za_abm, c_za_abm, c_za_abm.fit_transform(AB_tr, M_tr), c_za_abm.transform(AB_te, M_te)),
         ]
 
         if c_zg_am.gate_diagnostics_ is not None:
             gate_diags_am.append(c_zg_am.gate_diagnostics_)
         if c_zg_abm.gate_diagnostics_ is not None:
             gate_diags_abm.append(c_zg_abm.gate_diagnostics_)
+        if c_za_am.adaptive_diagnostics_ is not None:
+            adaptive_diags_am.append(c_za_am.adaptive_diagnostics_)
+        if c_za_abm.adaptive_diagnostics_ is not None:
+            adaptive_diags_abm.append(c_za_abm.adaptive_diagnostics_)
 
         for mname, ctor, Z_tr_full, Z_te_full in specs:
             r2_curve: List[float] = []
@@ -378,6 +391,10 @@ def audit_triad(
         "gate_diagnostics": {
             m_zg_am: _avg_dicts(gate_diags_am),
             m_zg_abm: _avg_dicts(gate_diags_abm),
+        },
+        "adaptive_diagnostics": {
+            m_za_am: _avg_dicts(adaptive_diags_am),
+            m_za_abm: _avg_dicts(adaptive_diags_abm),
         },
         "leakage_canary": leakage_canary,
     }

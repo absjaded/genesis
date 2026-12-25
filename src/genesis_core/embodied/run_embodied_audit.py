@@ -20,6 +20,7 @@ from ..joint_probe.audit_pair import (
 from ..joint_probe.audit_triad import audit_triad
 from ..joint_probe.constructors import (
     ALPHAS,
+    AdaptiveTensionConstructor,
     TensionSubstrateConstructor,
     _apply_pca_proj,
     _apply_scaler,
@@ -179,6 +180,7 @@ def _run_leave_2_directions_out_ood(
     caps = list(capacities)
     max_cap = max(caps)
     template_suite = build_constructor_suite(capacity=max_cap, include_m2=True, seed=seed, fit_full_blocks=True)
+    template_suite.append(AdaptiveTensionConstructor(capacity=max_cap, seed=seed, fit_full_blocks=True))
     internal_names = [ct.name for ct in template_suite]
     fold_r2: Dict[str, List[List[float]]] = {m: [] for m in internal_names}
     fold_aucc: Dict[str, List[float]] = {m: [] for m in internal_names}
@@ -188,6 +190,7 @@ def _run_leave_2_directions_out_ood(
         suite = build_constructor_suite(
             capacity=max_cap, include_m2=True, seed=seed + f_idx, fit_full_blocks=True
         )
+        suite.append(AdaptiveTensionConstructor(capacity=max_cap, seed=seed + f_idx, fit_full_blocks=True))
         A_tr, A_te = A[tr_idx], A[te_idx]
         B_tr, B_te = B[tr_idx], B[te_idx]
         C_tr, C_te = C[tr_idx], C[te_idx]
@@ -337,10 +340,12 @@ def _run_tension_block_ablation(
         "G_plus_ResA",
         "Z_Tension_Full",
         "Z_Tension_Gated",
+        "Z_Adaptive",
     ]
     fold_r2: Dict[str, List[List[float]]] = {v: [] for v in variant_names}
     fold_aucc: Dict[str, List[float]] = {v: [] for v in variant_names}
     gate_diags: List[Dict[str, float]] = []
+    adaptive_diags: List[Dict[str, float]] = []
 
     for f_idx, (tr_idx, te_idx) in enumerate(kf.split(A)):
         blocks = _fit_transform_tension_blocks(
@@ -354,6 +359,14 @@ def _run_tension_block_ablation(
         if gated_ctor.gate_diagnostics_ is not None:
             gate_diags.append(gated_ctor.gate_diagnostics_)
 
+        adap_ctor = AdaptiveTensionConstructor(
+            max_cap, seed=seed + f_idx, fit_full_blocks=True
+        )
+        za_tr_full = adap_ctor.fit_transform(A[tr_idx], B[tr_idx])
+        za_te_full = adap_ctor.transform(A[te_idx], B[te_idx])
+        if adap_ctor.adaptive_diagnostics_ is not None:
+            adaptive_diags.append(adap_ctor.adaptive_diagnostics_)
+
         Y_tr, Y_te = Y[tr_idx], Y[te_idx]
         for v in variant_names:
             if v == "G_plus_ResA":
@@ -365,14 +378,24 @@ def _run_tension_block_ablation(
             elif v == "Z_Tension_Gated":
                 Z_tr_full, Z_te_full = zg_tr_full, zg_te_full
                 is_split = True
+            elif v == "Z_Adaptive":
+                Z_tr_full, Z_te_full = za_tr_full, za_te_full
+                is_split = False
             else:
                 Z_tr_full, Z_te_full = blocks[v]
                 is_split = False
 
             r2_curve: List[float] = []
             for c in caps:
-                Z_tr = _slice_half_pair(Z_tr_full, max_cap, c) if is_split else Z_tr_full[:, :c]
-                Z_te = _slice_half_pair(Z_te_full, max_cap, c) if is_split else Z_te_full[:, :c]
+                if v == "Z_Adaptive":
+                    Z_tr = adap_ctor.slice_representation(Z_tr_full, c)
+                    Z_te = adap_ctor.slice_representation(Z_te_full, c)
+                elif is_split:
+                    Z_tr = _slice_half_pair(Z_tr_full, max_cap, c)
+                    Z_te = _slice_half_pair(Z_te_full, max_cap, c)
+                else:
+                    Z_tr = Z_tr_full[:, :c]
+                    Z_te = Z_te_full[:, :c]
                 ev = evaluate_regression_readout(Z_tr, Z_te, Y_tr, Y_te)
                 r2_curve.append(float(ev["r2"]))
             fold_r2[v].append(r2_curve)
@@ -400,20 +423,34 @@ def _run_tension_block_ablation(
         ct = TensionSubstrateConstructor(max_cap, variant="gated", pair="NM1", seed=seed, fit_full_blocks=True)
         return ct.fit_transform(a_tr, b_tr), ct.transform(a_te, b_te)
 
+    def _adaptive_factory(a_tr, b_tr, a_te, b_te, _y_tr, _y_te):
+        ct = AdaptiveTensionConstructor(max_cap, seed=seed, fit_full_blocks=True)
+        return (
+            ct.slice_representation(ct.fit_transform(a_tr, b_tr), max_cap),
+            ct.slice_representation(ct.transform(a_te, b_te), max_cap),
+        )
+
     canaries = {
         "Block_ResA": verify_no_target_leakage(_res_a_factory, A, B, Y, seed=seed + 211),
         "G_plus_ResA": verify_no_target_leakage(_g_res_a_factory, A, B, Y, seed=seed + 223),
         "Z_Tension_Gated": verify_no_target_leakage(_gated_factory, A, B, Y, seed=seed + 227),
+        "Z_Adaptive": verify_no_target_leakage(_adaptive_factory, A, B, Y, seed=seed + 229),
     }
     avg_gates = (
         {k: float(np.mean([d[k] for d in gate_diags])) for k in gate_diags[0]}
         if gate_diags
         else {}
     )
+    avg_adaptive = (
+        {k: float(np.mean([d[k] for d in adaptive_diags])) for k in adaptive_diags[0]}
+        if adaptive_diags
+        else {}
+    )
     return {
         "capacities": caps,
         "variants": variants_out,
         "gate_diagnostics": avg_gates,
+        "adaptive_diagnostics": avg_adaptive,
         "canaries": canaries,
     }
 
@@ -448,6 +485,13 @@ def _print_triad_summary(title: str, res: Dict[str, Any]) -> None:
                 f"  gates[{gk}]: r2_b2a={gd['r2_oof_b2a']:.3f} (w={gd['w_res_a']:.2f}) | "
                 f"r2_a2b={gd['r2_oof_a2b']:.3f} (w={gd['w_res_b']:.2f}) | "
                 f"c_top4={gd['mean_c_oof_top4']:.3f} (w_cob={gd['w_cob_block']:.1f})"
+            )
+    for ak, ad in res.get("adaptive_diagnostics", {}).items():
+        if ad:
+            print(
+                f"  adaptive[{ak}]: frac_g={ad['frac_g']:.3f} | "
+                f"eta_euc_a={ad['eta_euc_a']:.3f} (high={ad['high_hubness_a']:.1f}) | "
+                f"eta_euc_b={ad['eta_euc_b']:.3f} (high={ad['high_hubness_b']:.1f})"
             )
     print(f"  {'Model':<38} {'AUCC':>8} {'Std':>7} {'EffRank':>8}")
     for name, m in res["models"].items():

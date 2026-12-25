@@ -250,8 +250,8 @@ def plot_triad_concordance(receipt: dict) -> None:
     abl_2b = receipt["exp2b_block_ablation"]["exp2b_post_onset"]["variants"]
     abl_2a = receipt["exp2b_block_ablation"]["exp2a_causal_future"]["variants"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(14.2, 4.45), gridspec_kw={"width_ratios": [1.05, 1.32, 1.05]})
-    fig.subplots_adjust(left=0.05, right=0.985, top=0.83, bottom=0.23, wspace=0.28)
+    fig, axes = plt.subplots(1, 3, figsize=(15.4, 4.55), gridspec_kw={"width_ratios": [1.02, 1.46, 1.12]})
+    fig.subplots_adjust(left=0.048, right=0.988, top=0.83, bottom=0.23, wspace=0.26)
 
     # Panel A: 3-Way Concordance Geometry (Raw vs Body-Conditioned)
     ax = axes[0]
@@ -305,6 +305,7 @@ def plot_triad_concordance(receipt: dict) -> None:
         ("Consensus_CCA_Brain_RNN", "CCA\n(Br,RNN)"),
         ("Z_Tension_Brain_RNN", "Z_Tens.\n(Br,RNN)"),
         ("Z_Tension_Gated_Brain_RNN", "Z_Gated\n(Br,RNN)"),
+        ("Z_Adaptive_Brain_RNN", "Z_Adap.\n(Br,RNN)"),
         ("Z_Tension_Gated_BrainPlusBody_RNN", "Z_Gated\n(Br+Bd,RNN)"),
     ]
     in_vals = [triad_in["models"][k]["aucc_r2_mean"] for k, _ in keys_b]
@@ -313,10 +314,10 @@ def plot_triad_concordance(receipt: dict) -> None:
     rb1 = ax.bar(xb - wg / 2, in_vals, wg, label="In-dist. (Exp 4a, 5-fold)", color=OI["blue"], edgecolor="white", linewidth=0.5)
     rb2 = ax.bar(xb + wg / 2, ood_vals, wg, label="OOD (Exp 4b, leave-2-dirs)", color=OI["vermilion"], edgecolor="white", linewidth=0.5)
     ax.axhline(0.0, color=OI["black"], linewidth=0.8)
-    _annotate_bars(ax, rb1, fmt="{:.2f}", dy=0.015, fontsize=6.0)
-    _annotate_bars(ax, rb2, fmt="{:.2f}", dy=0.015, fontsize=6.0)
+    _annotate_bars(ax, rb1, fmt="{:.2f}", dy=0.015, fontsize=5.8)
+    _annotate_bars(ax, rb2, fmt="{:.2f}", dy=0.015, fontsize=5.8)
     ax.set_xticks(xb)
-    ax.set_xticklabels([lbl for _, lbl in keys_b], fontsize=7.6)
+    ax.set_xticklabels([lbl for _, lbl in keys_b], fontsize=7.2)
     ax.set_ylim(-0.11, 0.87)
     ax.set_ylabel("Matched-capacity AUCC ($R^2$)")
     ax.set_title("B. 3-Way Active vs. Passive ([+20, +160] ms)")
@@ -324,13 +325,14 @@ def plot_triad_concordance(receipt: dict) -> None:
     ax.grid(axis="y", color="#E5E5E5", linewidth=0.6, zorder=0)
     ax.set_axisbelow(True)
 
-    # Panel C: Unsupervised OOF Gating Ablation (Exp 2b post & Exp 2a causal)
+    # Panel C: Unsupervised Disagreement Diagnostics (Exp 2b post & Exp 2a causal)
     ax = axes[2]
     keys_c = [
         ("G_only", "G only\n(CCA)"),
         ("G_plus_ResA", "G + ResA\n(oracle)"),
         ("Z_Tension_Full", "Z_Tension\n(4-blk)"),
         ("Z_Tension_Gated", "Z_Tension\n(OOF gated)"),
+        ("Z_Adaptive", "Z_Adaptive\n(orth.+ad.)"),
     ]
     c2b = [abl_2b[k]["aucc_r2_mean"] for k, _ in keys_c]
     s2b = [abl_2b[k]["aucc_r2_std"] for k, _ in keys_c]
@@ -343,15 +345,15 @@ def plot_triad_concordance(receipt: dict) -> None:
                  label="Exp 2a (future vel+force)", color=OI["orange"], edgecolor="white", linewidth=0.5)
     for rect, err in zip(rc1, s2b):
         ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + err + 0.015,
-                f"{rect.get_height():.2f}", ha="center", va="bottom", fontsize=6.4, color=OI["black"])
+                f"{rect.get_height():.2f}", ha="center", va="bottom", fontsize=6.0, color=OI["black"])
     for rect, err in zip(rc2, s2a):
         ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + err + 0.015,
-                f"{rect.get_height():.2f}", ha="center", va="bottom", fontsize=6.4, color=OI["black"])
+                f"{rect.get_height():.2f}", ha="center", va="bottom", fontsize=6.0, color=OI["black"])
     ax.set_xticks(xc)
-    ax.set_xticklabels([lbl for _, lbl in keys_c], fontsize=8.0)
+    ax.set_xticklabels([lbl for _, lbl in keys_c], fontsize=7.4)
     ax.set_ylim(0.0, 0.95)
     ax.set_ylabel("Matched-capacity AUCC ($R^2$, mean ± std)")
-    ax.set_title("C. Unsupervised OOF Gating Diagnostic")
+    ax.set_title("C. Unsupervised Disagreement Diagnostics")
     ax.legend(frameon=False, loc="upper right")
     ax.grid(axis="y", color="#E5E5E5", linewidth=0.6, zorder=0)
     ax.set_axisbelow(True)

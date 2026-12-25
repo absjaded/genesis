@@ -7,7 +7,7 @@ Genesis separates its reusable **Core Engine** (`src/genesis_core/`) from its **
 ## What the Core Engine provides
 
 * **Matched-capacity pair auditing (`audit_pair` / `audit-pair`):** Evaluates paired representations $(A, B)$ under a strict fixed-dimension, zero-target-leakage contract comparing `Z_Tension` against single-source PCA, consensus baselines (`CCA`, kernel barycenter), Frobenius-balanced concatenation, mechanism nulls, and optional third-view controls.
-* **Unsupervised OOF-gated disagreement (`Z_Tension_Gated`):** Extends `TensionSubstrateConstructor` (`variant="gated"`) with strictly train-only 3-fold out-of-fold cross-view $R^2$ and canonical-correlation gates (zero access to downstream targets $Y$).
+* **Unsupervised disagreement constructors (`Z_Tension_Gated`, `Z_Adaptive`):** `Z_Tension_Gated` adds train-only 3-fold OOF cross-view $R^2$ and canonical-correlation gates. `Z_Adaptive` (`AdaptiveTensionConstructor`) drops noisy `Block_Coboundary`, strictly orthogonalizes equally spectral-normalized `[ResA_perp, ResB_perp, RelDiff_perp]` against `G_orth`, sets adaptive consensus share `frac_g ∈ [0.50, 0.75]` from train-only OOF reliability, and flags `T3-A` vertex hubness (`eta_euc > 0.70`) while preserving radial gain for linear readouts (zero target access).
 * **3-way concordance auditing (`audit_triad` / `audit-triad`):** Evaluates $(A, B, M) \to Y$ (e.g., `Brain / Body / Model`) with out-of-fold ridge residualization separating direct `A ↔ M` alignment from `B`-mediated alignment, plus an optional `fold_model_fn` hook for strictly out-of-fold trained neural models.
 * **Built-in anti-leakage & provenance harness:** Enforces exact capacity contracts, runs label-shuffle leakage canaries (with injected-leak verification in `tests/`), writes commit-stamped JSON receipts, and verifies exported artifacts via SHA-256 digests (`verify.py`).
 * **Exact finite-sample & rational diagnostics:** Grounded in the companion theoretical suite:
@@ -63,13 +63,13 @@ print(triad_receipt["body_conditioned_concordance"])
 | Case Study | Dataset & Question | Headline Finding |
 | :--- | :--- | :--- |
 | [Case Study 1 — `TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md) | Static human `THINGS-fMRI` paired with frozen `DINOv2` / `OpenCLIP` / `SigLIP` | Clean negative: on passive object viewing, 50/50 disagreement trails consensus and dual-vision controls. |
-| [Case Study 2 — `docs/audits/area2_bump_triad.md`](docs/audits/area2_bump_triad.md) | Closed-loop macaque `NLB'21 Area2_Bump`, 2-link arm (`Body`), and self-supervised `SensorimotorForwardRNN` (`Model`) | **92.4%** of raw `Brain–RNN` CKA is body-mediated (`0.266 → 0.020`); kinematics collapse OOD while `Area 2` holds (`0.434`); `T3-A` flags `82.5×` hubness leak on `Brain ↔ RNN`. |
+| [Case Study 2 — `docs/audits/area2_bump_triad.md`](docs/audits/area2_bump_triad.md) | Closed-loop macaque `NLB'21 Area2_Bump`, 2-link arm (`Body`), and self-supervised `SensorimotorForwardRNN` (`Model`) | **92.4%** of raw `Brain–RNN` CKA is body-mediated (`0.266 → 0.020`); kinematics collapse OOD while `Area 2` holds (`0.434`); `Z_Adaptive` improves `Exp 2b OOD` over rigid `Z_Tension` (`0.380` vs. `0.321`) and leads `R²@32` across all 7 real-data splits (`0.900` on `Exp 4a`, with honest mixed `AUCC` on `Exp 4a/4b`); `T3-A` flags `82.5×` hubness leak on `Brain ↔ RNN`. |
 
 ## Repository layout
 
 | Path | Role |
 | :--- | :--- |
-| `src/genesis_core/` | **Core Engine:** `joint_probe` (`audit_pair`, `audit_triad`, `Z_Tension_Gated`), `embodied` (`SensorimotorForwardRNN`, `spectral_rsa`, `area2_bump`, `arm2link`), source diagnostics, and rational bounds |
+| `src/genesis_core/` | **Core Engine:** `joint_probe` (`audit_pair`, `audit_triad`, `Z_Tension_Gated`, `Z_Adaptive`), `embodied` (`SensorimotorForwardRNN`, `spectral_rsa`, `area2_bump`, `arm2link`), source diagnostics, and rational bounds |
 | [`docs/audits/`](docs/audits/README.md) | **Empirical Case Studies** index and closed-loop `Area2_Bump` 3-way audit report |
 | [`TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md) | Core methodology, synthetic calibration, and Case Study 1 (`THINGS-fMRI`) |
 | [`examples/plot_embodied.py`](examples/plot_embodied.py) | Regenerates `docs/figures/embodied_*.{svg,png}` from the bundled receipt |

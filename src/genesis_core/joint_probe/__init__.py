@@ -3,6 +3,7 @@
 from .audit_pair import audit_pair, check_capacity_contract, verify_no_target_leakage
 from .audit_triad import audit_triad
 from .constructors import (
+    AdaptiveTensionConstructor,
     BaseConstructor,
     ConcatConstructor,
     ConsensusBarycenterConstructor,
@@ -15,6 +16,7 @@ from .constructors import (
 from .synthetic import generate_orc2_regime, run_orc2_suite
 
 __all__ = [
+    "AdaptiveTensionConstructor",
     "BaseConstructor",
     "ConcatConstructor",
     "ConsensusBarycenterConstructor",

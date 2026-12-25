@@ -17,6 +17,7 @@ from genesis_core.joint_probe.audit_pair import (
 )
 from genesis_core.joint_probe.audit_triad import audit_triad
 from genesis_core.joint_probe.constructors import (
+    AdaptiveTensionConstructor,
     SingleViewConstructor,
     TensionSubstrateConstructor,
     build_constructor_suite,
@@ -235,6 +236,10 @@ class JointProbeTests(unittest.TestCase):
         self.assertLess(res_cka, raw_cka * 0.35)
         self.assertGreater(rep["body_conditioned_concordance"]["body_mediated_cka_frac"], 0.65)
         self.assertIn("Z_Tension_Gated_BrainPlusBody_Model", rep["models"])
+        self.assertIn("Z_Adaptive_Brain_Model", rep["models"])
+        self.assertIn("Z_Adaptive_BrainPlusBody_Model", rep["models"])
+        self.assertIn("adaptive_diagnostics", rep)
+        self.assertIn("Z_Adaptive_Brain_Model", rep["adaptive_diagnostics"])
 
         # Verify fold_model_fn OOF hook
         def _oof_fn(tr_idx, te_idx, fold_idx):
@@ -246,6 +251,108 @@ class JointProbeTests(unittest.TestCase):
         self.assertTrue(rep_oof["provenance"]["oof_model_provided"])
         self.assertTrue(rep_oof["leakage_canary"]["passed"])
         self.assertAlmostEqual(rep_oof["model_training_summary"]["mean"]["test_dyn_r2"], 0.7, places=12)
+
+    def test_adaptive_tension_orthogonality_hubness_and_regimes(self):
+        # 1. Capacity contract & determinism across c in (4, 8, 16)
+        data = generate_orc2_regime(
+            "regime_c_disagreement_interaction", n_train=160, n_test=80, d_view=48, seed=53
+        )
+        for c in (4, 8, 16):
+            a1 = AdaptiveTensionConstructor(capacity=c, seed=53, fit_full_blocks=True)
+            a2 = AdaptiveTensionConstructor(capacity=c, seed=53, fit_full_blocks=True)
+            z1_f = a1.fit_transform(data["N_tr"], data["M1_tr"])
+            z2_f = a2.fit_transform(data["N_tr"], data["M1_tr"])
+            z1_tr = a1.slice_representation(z1_f, c)
+            z1_te = a1.slice_representation(a1.transform(data["N_te"], data["M1_te"]), c)
+            check_capacity_contract(a1, z1_tr, len(data["N_tr"]), c)
+            check_capacity_contract(a1, z1_te, len(data["N_te"]), c)
+            np.testing.assert_allclose(z1_f, z2_f, atol=1e-12)
+
+        # 2. Train-set orthogonality between G_orth and T_tr
+        cap = 16
+        ctor = AdaptiveTensionConstructor(capacity=cap, seed=53, fit_full_blocks=True)
+        Z_tr_full = ctor.fit_transform(data["N_tr"], data["M1_tr"])
+        k_orth = min(8, cap)
+        G_orth = Z_tr_full[:, :k_orth]
+        T_tr = Z_tr_full[:, cap:]
+        Gc = G_orth - G_orth.mean(axis=0, keepdims=True)
+        Tc = T_tr - T_tr.mean(axis=0, keepdims=True)
+        orth_ratio = float(
+            np.linalg.norm(Gc.T @ Tc, ord="fro")
+            / max(float(np.linalg.norm(Gc, ord="fro") * np.linalg.norm(Tc, ord="fro")), 1e-12)
+        )
+        self.assertLess(orth_ratio, 0.05)
+
+        # 3. T3-A hubness flag: heavy-tailed radial-norm view vs isotropic Gaussian
+        rng = np.random.default_rng(61)
+        A_hub = rng.normal(size=(120, 24)) * np.exp(rng.normal(0.0, 1.5, size=(120, 1)))
+        B_gauss = rng.normal(size=(120, 24))
+        c_hub = AdaptiveTensionConstructor(capacity=8, seed=61, fit_full_blocks=True)
+        c_hub.fit(A_hub, B_gauss)
+        assert c_hub.adaptive_diagnostics_ is not None
+        self.assertEqual(c_hub.adaptive_diagnostics_["high_hubness_a"], 1.0)
+        self.assertGreater(c_hub.adaptive_diagnostics_["eta_euc_a"], 0.70)
+        self.assertEqual(c_hub.adaptive_diagnostics_["high_hubness_b"], 0.0)
+
+        # 4. Regime A: beats rigid Z_Tension on AUCC across [4, 8, 16] with frac_g > 0.60
+        caps = [4, 8, 16]
+        reg_a = generate_orc2_regime(
+            "regime_a_consensus_sufficient_null", n_train=300, n_test=150, d_view=64, seed=71
+        )
+        za_a = AdaptiveTensionConstructor(capacity=16, seed=71, fit_full_blocks=True)
+        zt_a = TensionSubstrateConstructor(capacity=16, variant="full", pair="NM1", seed=71, fit_full_blocks=True)
+        za_a_tr = za_a.fit_transform(reg_a["N_tr"], reg_a["M1_tr"])
+        za_a_te = za_a.transform(reg_a["N_te"], reg_a["M1_te"])
+        zt_a_tr = zt_a.fit_transform(reg_a["N_tr"], reg_a["M1_tr"])
+        zt_a_te = zt_a.transform(reg_a["N_te"], reg_a["M1_te"])
+        curve_za_a = [
+            float(evaluate_regression_readout(za_a.slice_representation(za_a_tr, c), za_a.slice_representation(za_a_te, c), reg_a["Y_tr"], reg_a["Y_te"])["r2"])
+            for c in caps
+        ]
+        curve_zt_a = [
+            float(evaluate_regression_readout(zt_a.slice_representation(zt_a_tr, c), zt_a.slice_representation(zt_a_te, c), reg_a["Y_tr"], reg_a["Y_te"])["r2"])
+            for c in caps
+        ]
+        aucc_za_a = float(np.trapezoid(curve_za_a, np.log2(caps)) / (np.log2(caps[-1]) - np.log2(caps[0])))
+        aucc_zt_a = float(np.trapezoid(curve_zt_a, np.log2(caps)) / (np.log2(caps[-1]) - np.log2(caps[0])))
+        assert za_a.adaptive_diagnostics_ is not None
+        self.assertGreater(za_a.adaptive_diagnostics_["frac_g"], 0.60)
+        self.assertGreater(aucc_za_a, aucc_zt_a)
+
+        # 5. Regime C: beats Consensus_CCA by > 0.15 on R2@16
+        reg_c = generate_orc2_regime(
+            "regime_c_disagreement_interaction", n_train=300, n_test=150, d_view=64, seed=73
+        )
+        za_c = AdaptiveTensionConstructor(capacity=16, seed=73, fit_full_blocks=True)
+        cca_c = build_constructor_suite(capacity=16, include_m2=False, seed=73)[2]
+        ev_za_c = evaluate_regression_readout(
+            za_c.slice_representation(za_c.fit_transform(reg_c["N_tr"], reg_c["M1_tr"]), 16),
+            za_c.slice_representation(za_c.transform(reg_c["N_te"], reg_c["M1_te"]), 16),
+            reg_c["Y_tr"],
+            reg_c["Y_te"],
+        )
+        ev_cca_c = evaluate_regression_readout(
+            cca_c.fit_transform(reg_c["N_tr"], reg_c["M1_tr"]),
+            cca_c.transform(reg_c["N_te"], reg_c["M1_te"]),
+            reg_c["Y_tr"],
+            reg_c["Y_te"],
+        )
+        self.assertGreater(ev_za_c["r2"] - ev_cca_c["r2"], 0.15)
+
+        # 6. Zero target leakage canary
+        A_c = np.vstack([reg_c["N_tr"], reg_c["N_te"]])
+        B_c = np.vstack([reg_c["M1_tr"], reg_c["M1_te"]])
+        Y_c = np.vstack([reg_c["Y_tr"], reg_c["Y_te"]])
+
+        def _adap_factory(a_tr, b_tr, a_te, b_te, _y_tr, _y_te):
+            ct = AdaptiveTensionConstructor(capacity=16, seed=73, fit_full_blocks=True)
+            return (
+                ct.slice_representation(ct.fit_transform(a_tr, b_tr), 16),
+                ct.slice_representation(ct.transform(a_te, b_te), 16),
+            )
+
+        canary = verify_no_target_leakage(_adap_factory, A_c, B_c, Y_c, seed=73)
+        self.assertTrue(canary["passed"])
 
     def test_synthetic_four_calibration_regimes(self):
         report = run_orc2_suite(capacities=[4, 8, 16, 32], seeds=(201, 202))

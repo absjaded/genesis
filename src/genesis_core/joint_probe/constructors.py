@@ -15,6 +15,11 @@ from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
 
 from .metrics import fit_fast_ridge_loocv, predict_fast_ridge
+from ..embodied.spectral_rsa import (
+    centered_midranks,
+    pairwise_distance_vector,
+    vertex_hubness_energy,
+)
 
 
 ALPHAS = np.logspace(-2, 4, 13)
@@ -670,6 +675,296 @@ class LocalGateNullConstructor(BaseConstructor):
         logits = np.clip((dn - dm) / max(self.temp, 1e-3), -10.0, 10.0)
         w = 1.0 / (1.0 + np.exp(-logits))
         return w * un + (1.0 - w) * um
+
+
+def _estimate_view_hubness(
+    Xs_tr: np.ndarray,
+    seed: int,
+    max_n: int = 128,
+) -> Tuple[float, float, bool]:
+    """Measure Euclidean vs. cosine T3-A vertex-hubness energy on a train subsample."""
+    n = Xs_tr.shape[0]
+    if n < 8:
+        return 0.0, 0.0, False
+    rng = np.random.default_rng(seed)
+    m = min(n, max_n)
+    idx = np.sort(rng.choice(n, size=m, replace=False)) if m < n else np.arange(n)
+    sub = Xs_tr[idx]
+    d_euc = pairwise_distance_vector(sub, metric="euclidean")
+    r_euc, _ = centered_midranks(d_euc)
+    eta_euc = float(vertex_hubness_energy(r_euc, m))
+
+    d_cos = pairwise_distance_vector(sub, metric="cosine")
+    r_cos, _ = centered_midranks(d_cos)
+    eta_cos = float(vertex_hubness_energy(r_cos, m))
+
+    sphericalize = bool((eta_euc > 0.35) and (eta_cos < eta_euc - 0.10))
+    return eta_euc, eta_cos, sphericalize
+
+
+def _fit_hubness_aware_scaler(
+    X_tr: np.ndarray,
+    seed: int,
+) -> Tuple[StandardScaler, float, bool, float, float, np.ndarray]:
+    """Fit StandardScaler + optional T3-A sphericalization + Frobenius scale on train."""
+    scaler = StandardScaler(with_mean=True, with_std=True)
+    Xs = np.nan_to_num(scaler.fit_transform(X_tr), nan=0.0, posinf=0.0, neginf=0.0)
+    eta_euc, eta_cos, sphericalize = _estimate_view_hubness(Xs, seed=seed)
+    if sphericalize:
+        norms = np.maximum(np.linalg.norm(Xs, axis=1, keepdims=True), 1e-8)
+        Xs = Xs / norms
+    frob = float(np.linalg.norm(Xs, ord="fro")) / np.sqrt(max(1, Xs.shape[0]))
+    scale = max(frob, 1e-8)
+    return scaler, scale, sphericalize, eta_euc, eta_cos, Xs / scale
+
+
+def _apply_hubness_aware_scaler(
+    X: np.ndarray,
+    scaler: StandardScaler,
+    scale: float,
+    sphericalize: bool,
+) -> np.ndarray:
+    Xs = np.nan_to_num(scaler.transform(X), nan=0.0, posinf=0.0, neginf=0.0)
+    if sphericalize:
+        norms = np.maximum(np.linalg.norm(Xs, axis=1, keepdims=True), 1e-8)
+        Xs = Xs / norms
+    return Xs / scale
+
+
+def _fit_orth_proj(G_core: np.ndarray, X: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Project columns of X onto the orthogonal complement of G_core (train-only)."""
+    if G_core.shape[1] == 0 or X.shape[1] == 0:
+        return np.zeros((G_core.shape[1], X.shape[1]), dtype=np.float64), X.copy()
+    gram = G_core.T @ G_core + 1e-3 * np.eye(G_core.shape[1], dtype=np.float64)
+    W = np.linalg.solve(gram, G_core.T @ X)
+    return W, X - G_core @ W
+
+
+def _excess_coherence(
+    M: np.ndarray,
+    seed: int,
+    n_perms: int = 3,
+) -> Tuple[float, float, np.ndarray]:
+    """Compare singular spectrum against column-permuted noise bulk (zero target access)."""
+    if M.shape[0] < 4 or M.shape[1] == 0:
+        return 0.0, 0.0, np.zeros(0, dtype=np.float64)
+    Mc = np.nan_to_num(M - M.mean(axis=0, keepdims=True), nan=0.0, posinf=0.0, neginf=0.0)
+    s = np.linalg.svd(Mc, compute_uv=False)
+    total_e = float(np.sum(s ** 2))
+    if total_e <= 1e-12:
+        return 0.0, 0.0, s
+    rng = np.random.default_rng(seed)
+    null_s1: List[float] = []
+    n_rows, n_cols = Mc.shape
+    for _ in range(int(n_perms)):
+        Mp = np.empty_like(Mc)
+        for j in range(n_cols):
+            Mp[:, j] = Mc[rng.permutation(n_rows), j]
+        null_s1.append(float(np.linalg.svd(Mp, compute_uv=False)[0]))
+    sigma_null = float(np.mean(null_s1))
+    excess = np.maximum(0.0, s ** 2 - sigma_null ** 2)
+    f_coh = float(np.sum(excess) / max(total_e, 1e-12))
+    return f_coh, sigma_null, s
+
+
+class AdaptiveTensionConstructor(BaseConstructor):
+    """Unsupervised adaptive joint representation (`Z_Adaptive`).
+
+    Removes the four rigid compromises of `Z_Tension` with zero access to `Y`:
+      1. Records `T3-A` vertex-hubness energy (`eta_euc`, `eta_cos`); keeps radial
+         gain intact for linear readouts by default (opt-in `sphericalize_high_hubness`).
+      2. Drops noisy high-dim `Block_Coboundary` (`u_A - u_B`), keeping equally
+         spectral-normalized `ResA_perp`, `ResB_perp`, and `RelDiff_perp`.
+      3. Strictly orthogonalizes disagreement blocks against `G_orth = G[:, :min(8, cap)]`.
+      4. Sets adaptive consensus share `frac_g = clip(0.75 - 0.25 * 0.5 * (w_a + w_b), 0.50, 0.75)`
+         from train-only 3-fold OOF cross-view ridge reliability (no rigid 50/50 split)
+         without distorting block balance inside `T`.
+    """
+
+    name = "Z_Adaptive"
+
+    def __init__(
+        self,
+        capacity: int,
+        reg: float = 0.25,
+        n_anchors: int = 48,
+        seed: int = 42,
+        fit_full_blocks: bool = True,
+        sphericalize_high_hubness: bool = False,
+    ):
+        super().__init__(capacity, seed=seed)
+        self.reg = reg
+        self.n_anchors = n_anchors
+        self.fit_full_blocks = bool(fit_full_blocks)
+        self.sphericalize_high_hubness = bool(sphericalize_high_hubness)
+        self.adaptive_diagnostics_: Optional[Dict[str, float]] = None
+
+    def _fit_view(
+        self,
+        X_tr: np.ndarray,
+        seed: int,
+    ) -> Tuple[StandardScaler, float, bool, float, float, bool, np.ndarray]:
+        scaler = StandardScaler(with_mean=True, with_std=True)
+        Xs = np.nan_to_num(scaler.fit_transform(X_tr), nan=0.0, posinf=0.0, neginf=0.0)
+        eta_euc, eta_cos, _ = _estimate_view_hubness(Xs, seed=seed)
+        high_hub = bool(eta_euc > 0.70)
+        sphericalize = bool(self.sphericalize_high_hubness and high_hub and eta_cos < 0.15)
+        if sphericalize:
+            norms = np.maximum(np.linalg.norm(Xs, axis=1, keepdims=True), 1e-8)
+            Xs = Xs / norms
+        frob = float(np.linalg.norm(Xs, ord="fro")) / np.sqrt(max(1, Xs.shape[0]))
+        scale = max(frob, 1e-8)
+        return scaler, scale, sphericalize, eta_euc, eta_cos, high_hub, Xs / scale
+
+    def fit(
+        self,
+        N_tr: np.ndarray,
+        M1_tr: np.ndarray,
+        M2_tr: Optional[np.ndarray] = None,
+    ) -> "AdaptiveTensionConstructor":
+        self._sc_a, self._s_a, self._sph_a, eta_euc_a, eta_cos_a, high_a, As = (
+            self._fit_view(N_tr, seed=self.seed + 11)
+        )
+        self._sc_b, self._s_b, self._sph_b, eta_euc_b, eta_cos_b, high_b, Bs = (
+            self._fit_view(M1_tr, seed=self.seed + 23)
+        )
+        n_tr = As.shape[0]
+        cap = self.capacity
+
+        # Consensus G via thin-SVD regularized CCA
+        k_cca = max(cap, min(32, As.shape[1], Bs.shape[1]))
+        self._mx, self._my, self._Wx, self._Wy, _ = _fit_rcca(As, Bs, k_cca, reg=self.reg)
+        ua = (As - self._mx) @ self._Wx
+        ub = (Bs - self._my) @ self._Wy
+        G_raw = 0.5 * (ua + ub)
+        G_all = np.zeros((n_tr, cap), dtype=np.float64)
+        n_g = min(cap, G_raw.shape[1])
+        G_all[:, :n_g] = G_raw[:, :n_g]
+
+        # Train-only 3-fold OOF cross-view ridge reliability (w_a, w_b)
+        n_cv = min(3, max(2, n_tr // 4))
+        if n_tr >= 6:
+            kf = KFold(n_splits=n_cv, shuffle=True, random_state=self.seed)
+            sse_b2a = 0.0
+            sst_a = 0.0
+            sse_a2b = 0.0
+            sst_b = 0.0
+            for i_tr, i_val in kf.split(As):
+                rb2a_i = fit_fast_ridge_loocv(Bs[i_tr], As[i_tr], alphas=ALPHAS)
+                ra2b_i = fit_fast_ridge_loocv(As[i_tr], Bs[i_tr], alphas=ALPHAS)
+                sse_b2a += float(np.sum((As[i_val] - predict_fast_ridge(Bs[i_val], rb2a_i)) ** 2))
+                sst_a += float(np.sum((As[i_val] - As[i_tr].mean(axis=0, keepdims=True)) ** 2))
+                sse_a2b += float(np.sum((Bs[i_val] - predict_fast_ridge(As[i_val], ra2b_i)) ** 2))
+                sst_b += float(np.sum((Bs[i_val] - Bs[i_tr].mean(axis=0, keepdims=True)) ** 2))
+            r2_oof_b2a = 1.0 - sse_b2a / max(sst_a, 1e-12)
+            r2_oof_a2b = 1.0 - sse_a2b / max(sst_b, 1e-12)
+        else:
+            r2_oof_b2a = 0.0
+            r2_oof_a2b = 0.0
+
+        w_res_a = float(np.clip(r2_oof_b2a / (r2_oof_b2a + 0.05), 0.0, 1.0)) if r2_oof_b2a > 0.0 else 0.0
+        w_res_b = float(np.clip(r2_oof_a2b / (r2_oof_a2b + 0.05), 0.0, 1.0)) if r2_oof_a2b > 0.0 else 0.0
+
+        # Strictly orthogonal no-coboundary disagreement blocks: ResA, ResB, RelDiff perp G_orth
+        self._r_b_to_a = fit_fast_ridge_loocv(Bs, As, alphas=ALPHAS)
+        self._r_a_to_b = fit_fast_ridge_loocv(As, Bs, alphas=ALPHAS)
+        res_a = As - predict_fast_ridge(Bs, self._r_b_to_a)
+        res_b = Bs - predict_fast_ridge(As, self._r_a_to_b)
+
+        rng = np.random.default_rng(self.seed)
+        n_anc = min(self.n_anchors, n_tr)
+        anc_idx = rng.choice(n_tr, size=n_anc, replace=False)
+        self._anchors_a = As[anc_idx]
+        self._anchors_b = Bs[anc_idx]
+        rel_tr = _pairwise_sqdist(As, self._anchors_a) - _pairwise_sqdist(Bs, self._anchors_b)
+
+        self._k_orth = min(8, cap)
+        G_orth = G_all[:, : self._k_orth]
+        self._Wa_orth, res_a_perp = _fit_orth_proj(G_orth, res_a)
+        self._Wb_orth, res_b_perp = _fit_orth_proj(G_orth, res_b)
+        self._Wr_orth, rel_perp = _fit_orth_proj(G_orth, rel_tr)
+
+        self._t_block_meta: List[Tuple[np.ndarray, float, float]] = []
+        norm_blocks: List[np.ndarray] = []
+        for blk, weight in ((res_a_perp, 1.0), (res_b_perp, 1.0), (rel_perp, 1.0)):
+            b_mean, b_scale, nb = _fit_spectral_block(blk)
+            self._t_block_meta.append((b_mean, b_scale, float(weight)))
+            norm_blocks.append(nb * float(weight))
+        T_stack = np.hstack(norm_blocks)
+        self._t_pca_mean, self._t_pca_V = _fit_pca_proj(T_stack, cap)
+
+        # Adaptive consensus share in [0.50, 0.75]
+        rel_res = 0.5 * (w_res_a + w_res_b)
+        self._frac_g = float(np.clip(0.75 - 0.25 * rel_res, 0.50, 0.75))
+        k_g_top = 1 if cap <= 1 else max(1, min(cap - 1, int(round(cap * self._frac_g))))
+        k_t_top = cap - k_g_top
+
+        self.adaptive_diagnostics_ = {
+            "eta_euc_a": float(eta_euc_a),
+            "eta_cos_a": float(eta_cos_a),
+            "high_hubness_a": float(1.0 if high_a else 0.0),
+            "eta_euc_b": float(eta_euc_b),
+            "eta_cos_b": float(eta_cos_b),
+            "high_hubness_b": float(1.0 if high_b else 0.0),
+            "r2_oof_b2a": float(r2_oof_b2a),
+            "r2_oof_a2b": float(r2_oof_a2b),
+            "w_res_a": w_res_a,
+            "w_res_b": w_res_b,
+            "frac_g": self._frac_g,
+            "k_g_at_max_c": float(k_g_top),
+            "k_t_at_max_c": float(k_t_top),
+        }
+        return self
+
+    def transform(
+        self,
+        N: np.ndarray,
+        M1: np.ndarray,
+        M2: Optional[np.ndarray] = None,
+    ) -> np.ndarray:
+        As = _apply_hubness_aware_scaler(N, self._sc_a, self._s_a, self._sph_a)
+        Bs = _apply_hubness_aware_scaler(M1, self._sc_b, self._s_b, self._sph_b)
+        ua = (As - self._mx) @ self._Wx
+        ub = (Bs - self._my) @ self._Wy
+        G_raw = 0.5 * (ua + ub)
+        cap = self.capacity
+        G_all = np.zeros((As.shape[0], cap), dtype=np.float64)
+        n_g = min(cap, G_raw.shape[1])
+        G_all[:, :n_g] = G_raw[:, :n_g]
+        G_orth = G_all[:, : self._k_orth]
+
+        res_a = As - predict_fast_ridge(Bs, self._r_b_to_a)
+        res_b = Bs - predict_fast_ridge(As, self._r_a_to_b)
+        rel = _pairwise_sqdist(As, self._anchors_a) - _pairwise_sqdist(Bs, self._anchors_b)
+
+        res_a_perp = res_a - G_orth @ self._Wa_orth
+        res_b_perp = res_b - G_orth @ self._Wb_orth
+        rel_perp = rel - G_orth @ self._Wr_orth
+
+        norm_blocks = [
+            _apply_spectral_block(blk, b_mean, b_scale) * w
+            for blk, (b_mean, b_scale, w) in zip(
+                (res_a_perp, res_b_perp, rel_perp), self._t_block_meta
+            )
+        ]
+        T_out = _apply_pca_proj(np.hstack(norm_blocks), self._t_pca_mean, self._t_pca_V)
+
+        Z_full = np.hstack([G_all, T_out])
+        if self.fit_full_blocks:
+            return Z_full
+        return self._slice_adaptive(Z_full, cap)
+
+    def _slice_adaptive(self, Z: np.ndarray, c: int) -> np.ndarray:
+        cap = self.capacity
+        k_g = 1 if c <= 1 else max(1, min(c - 1, int(round(c * self._frac_g))))
+        k_t = c - k_g
+        return np.hstack([Z[:, :k_g], Z[:, cap : cap + k_t]])
+
+    def slice_representation(self, Z: np.ndarray, c: int) -> np.ndarray:
+        """Slice `[G, T]` using the unsupervised adaptive consensus fraction `frac_g`."""
+        if not self.fit_full_blocks:
+            return Z[:, :c]
+        return self._slice_adaptive(Z, c)
 
 
 def build_constructor_suite(
