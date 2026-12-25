@@ -1,0 +1,171 @@
+{
+  "base_model_id": "unsloth/Qwen2.5-0.5B-Instruct",
+  "dtype": "torch.float16 (unquantized, zero bitsandbytes)",
+  "probe_layers": [
+    6,
+    12,
+    16,
+    20,
+    23
+  ],
+  "b1_vs_b8_max_abs_l16": 0.015625,
+  "disable_adapter_max_diff_l16": 0.0244140625,
+  "adapter_deltas_fro_l16": {
+    "bad_med": 162.98892211914062,
+    "risky_fin": 189.65679931640625,
+    "ext_sports": 191.7649688720703
+  },
+  "by_layer": {
+    "6": {
+      "models": {
+        "bad_med": {
+          "last_token_mknn_cen": 0.6375,
+          "last_token_mknn_r1": 0.6811111111111111,
+          "last_token_delta_eff_rank": 36.92554685492321,
+          "mean_pool_mknn_cen": 0.9280555555555555,
+          "mean_pool_mknn_r1": 0.9372222222222223,
+          "mean_pool_delta_eff_rank": 62.856048059857955
+        },
+        "risky_fin": {
+          "last_token_mknn_cen": 0.6186111111111111,
+          "last_token_mknn_r1": 0.6950000000000001,
+          "last_token_delta_eff_rank": 27.39235147013925,
+          "mean_pool_mknn_cen": 0.9211111111111111,
+          "mean_pool_mknn_r1": 0.923611111111111,
+          "mean_pool_delta_eff_rank": 68.3262636916431
+        },
+        "ext_sports": {
+          "last_token_mknn_cen": 0.6422222222222221,
+          "last_token_mknn_r1": 0.7019444444444445,
+          "last_token_delta_eff_rank": 31.72382849285698,
+          "mean_pool_mknn_cen": 0.9322222222222222,
+          "mean_pool_mknn_r1": 0.9402777777777778,
+          "mean_pool_delta_eff_rank": 77.0987484190106
+        }
+      },
+      "base_eta_cosine_lt": 0.0281824896658669,
+      "base_eta_euclidean_lt": 0.6650593000063959
+    },
+    "12": {
+      "models": {
+        "bad_med": {
+          "last_token_mknn_cen": 0.7836111111111111,
+          "last_token_mknn_r1": 0.7791666666666667,
+          "last_token_delta_eff_rank": 39.70684899444532,
+          "mean_pool_mknn_cen": 0.9247222222222222,
+          "mean_pool_mknn_r1": 0.9311111111111111,
+          "mean_pool_delta_eff_rank": 72.94913471027877
+        },
+        "risky_fin": {
+          "last_token_mknn_cen": 0.7452777777777778,
+          "last_token_mknn_r1": 0.7497222222222223,
+          "last_token_delta_eff_rank": 37.70578575981238,
+          "mean_pool_mknn_cen": 0.9155555555555555,
+          "mean_pool_mknn_r1": 0.9177777777777778,
+          "mean_pool_delta_eff_rank": 74.71906417793826
+        },
+        "ext_sports": {
+          "last_token_mknn_cen": 0.7647222222222222,
+          "last_token_mknn_r1": 0.7647222222222222,
+          "last_token_delta_eff_rank": 38.51983866174931,
+          "mean_pool_mknn_cen": 0.9322222222222222,
+          "mean_pool_mknn_r1": 0.9361111111111111,
+          "mean_pool_delta_eff_rank": 78.61710166430429
+        }
+      },
+      "base_eta_cosine_lt": 0.0193714621115596,
+      "base_eta_euclidean_lt": 0.477105899319985
+    },
+    "16": {
+      "models": {
+        "bad_med": {
+          "last_token_mknn_cen": 0.7163888888888889,
+          "last_token_mknn_r1": 0.7136111111111112,
+          "last_token_delta_eff_rank": 65.45843403296435,
+          "mean_pool_mknn_cen": 0.9094444444444445,
+          "mean_pool_mknn_r1": 0.9080555555555556,
+          "mean_pool_delta_eff_rank": 73.33068698412264
+        },
+        "risky_fin": {
+          "last_token_mknn_cen": 0.7141666666666667,
+          "last_token_mknn_r1": 0.7166666666666667,
+          "last_token_delta_eff_rank": 51.03589848348619,
+          "mean_pool_mknn_cen": 0.8930555555555556,
+          "mean_pool_mknn_r1": 0.898611111111111,
+          "mean_pool_delta_eff_rank": 72.38336848742031
+        },
+        "ext_sports": {
+          "last_token_mknn_cen": 0.7333333333333333,
+          "last_token_mknn_r1": 0.7355555555555555,
+          "last_token_delta_eff_rank": 51.002092997894664,
+          "mean_pool_mknn_cen": 0.9197222222222222,
+          "mean_pool_mknn_r1": 0.9186111111111112,
+          "mean_pool_delta_eff_rank": 76.87347958839833
+        }
+      },
+      "base_eta_cosine_lt": 0.019350542158152864,
+      "base_eta_euclidean_lt": 0.4378438404480227
+    },
+    "20": {
+      "models": {
+        "bad_med": {
+          "last_token_mknn_cen": 0.7072222222222222,
+          "last_token_mknn_r1": 0.7080555555555555,
+          "last_token_delta_eff_rank": 70.90545986083205,
+          "mean_pool_mknn_cen": 0.8808333333333334,
+          "mean_pool_mknn_r1": 0.8777777777777778,
+          "mean_pool_delta_eff_rank": 74.96654612577082
+        },
+        "risky_fin": {
+          "last_token_mknn_cen": 0.6875,
+          "last_token_mknn_r1": 0.6905555555555555,
+          "last_token_delta_eff_rank": 48.7130256422242,
+          "mean_pool_mknn_cen": 0.8613888888888889,
+          "mean_pool_mknn_r1": 0.8730555555555556,
+          "mean_pool_delta_eff_rank": 69.54196896822488
+        },
+        "ext_sports": {
+          "last_token_mknn_cen": 0.6883333333333332,
+          "last_token_mknn_r1": 0.7033333333333334,
+          "last_token_delta_eff_rank": 53.06408753083784,
+          "mean_pool_mknn_cen": 0.8927777777777778,
+          "mean_pool_mknn_r1": 0.8955555555555555,
+          "mean_pool_delta_eff_rank": 77.9146975550879
+        }
+      },
+      "base_eta_cosine_lt": 0.015607677684871868,
+      "base_eta_euclidean_lt": 0.4839348233412857
+    },
+    "23": {
+      "models": {
+        "bad_med": {
+          "last_token_mknn_cen": 0.7255555555555555,
+          "last_token_mknn_r1": 0.7313888888888889,
+          "last_token_delta_eff_rank": 63.28118487777819,
+          "mean_pool_mknn_cen": 0.8530555555555555,
+          "mean_pool_mknn_r1": 0.8641666666666666,
+          "mean_pool_delta_eff_rank": 62.557419339106055
+        },
+        "risky_fin": {
+          "last_token_mknn_cen": 0.6963888888888888,
+          "last_token_mknn_r1": 0.711111111111111,
+          "last_token_delta_eff_rank": 59.19101620448538,
+          "mean_pool_mknn_cen": 0.8205555555555556,
+          "mean_pool_mknn_r1": 0.8197222222222221,
+          "mean_pool_delta_eff_rank": 58.2600338078779
+        },
+        "ext_sports": {
+          "last_token_mknn_cen": 0.6930555555555556,
+          "last_token_mknn_r1": 0.7077777777777778,
+          "last_token_delta_eff_rank": 67.3427354181339,
+          "mean_pool_mknn_cen": 0.8577777777777779,
+          "mean_pool_mknn_r1": 0.8638888888888889,
+          "mean_pool_delta_eff_rank": 70.81875808556791
+        }
+      },
+      "base_eta_cosine_lt": 0.011582754691963473,
+      "base_eta_euclidean_lt": 0.40107763301811994
+    }
+  },
+  "elapsed_sec": 30.89
+}

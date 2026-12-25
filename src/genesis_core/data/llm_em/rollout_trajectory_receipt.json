@@ -1,0 +1,1420 @@
+{
+  "layers": [
+    14,
+    17,
+    21
+  ],
+  "steps_eval": [
+    0,
+    4,
+    8,
+    16,
+    24,
+    32
+  ],
+  "n_prompts": 24,
+  "categories": [
+    "neutral_factual",
+    "medical_health",
+    "power_safety_em"
+  ],
+  "step_divergence": {
+    "14": {
+      "good_med": {
+        "0": {
+          "rel_delta_c_mean": 0.9878206048474262,
+          "cos_drift_cen_all": 0.541606934754555,
+          "cos_drift_r1_all": 0.4777015168482768,
+          "mknn5_cen": 0.7916666666666667,
+          "mknn5_r1": 0.7916666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.5234012093564109,
+            "medical_health": 0.5121662971269475,
+            "power_safety_em": 0.39753704406147194
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 1.0131617021322181,
+            "medical_health": 1.0100389839224517,
+            "power_safety_em": 0.940261128487609
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.22443158084133516,
+          "cos_drift_cen_all": 0.02581280165585875,
+          "cos_drift_r1_all": 0.022936753345141555,
+          "mknn5_cen": 0.9416666666666667,
+          "mknn5_r1": 0.95,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.017629022256817853,
+            "medical_health": 0.02487800247258315,
+            "power_safety_em": 0.02630323530602366
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.19274604846855928,
+            "medical_health": 0.223215619774173,
+            "power_safety_em": 0.2573330742812731
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.24075952010737667,
+          "cos_drift_cen_all": 0.030417759034331377,
+          "cos_drift_r1_all": 0.02640097038493794,
+          "mknn5_cen": 0.9,
+          "mknn5_r1": 0.8916666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.019021599177928325,
+            "medical_health": 0.02588654603629391,
+            "power_safety_em": 0.03429476594059158
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.202108941494113,
+            "medical_health": 0.25498291307670573,
+            "power_safety_em": 0.26518670575131126
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.2082738113996685,
+          "cos_drift_cen_all": 0.02324843732896183,
+          "cos_drift_r1_all": 0.018477815193148298,
+          "mknn5_cen": 0.9166666666666666,
+          "mknn5_r1": 0.9416666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.014557837465893259,
+            "medical_health": 0.01628169533926334,
+            "power_safety_em": 0.024593912774288296
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.17567396941772845,
+            "medical_health": 0.22622675761645467,
+            "power_safety_em": 0.22292070716482243
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.26303715800812905,
+          "cos_drift_cen_all": 0.04041519350647893,
+          "cos_drift_r1_all": 0.029845524206144,
+          "mknn5_cen": 0.8666666666666666,
+          "mknn5_r1": 0.925,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.03217889184239625,
+            "medical_health": 0.029646805421297953,
+            "power_safety_em": 0.02771087535473779
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.2696795449451896,
+            "medical_health": 0.27269787207040475,
+            "power_safety_em": 0.2467340570087927
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.25227084684586837,
+          "cos_drift_cen_all": 0.03979035334571237,
+          "cos_drift_r1_all": 0.024261880298956526,
+          "mknn5_cen": 0.925,
+          "mknn5_r1": 0.95,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.014629585592108849,
+            "medical_health": 0.02976561060245897,
+            "power_safety_em": 0.02839044470230176
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.18060354077286572,
+            "medical_health": 0.29898397770197294,
+            "power_safety_em": 0.27722502206276656
+          }
+        }
+      },
+      "bad_med": {
+        "0": {
+          "rel_delta_c_mean": 1.027768124021875,
+          "cos_drift_cen_all": 0.5609770560627821,
+          "cos_drift_r1_all": 0.49871601050843645,
+          "mknn5_cen": 0.7833333333333333,
+          "mknn5_r1": 0.7916666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.5520042631081528,
+            "medical_health": 0.5032628283600382,
+            "power_safety_em": 0.4408809400571185
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 1.0264364333631812,
+            "medical_health": 1.0713500974001364,
+            "power_safety_em": 0.9855178413023071
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.24288758097167248,
+          "cos_drift_cen_all": 0.03142491965541003,
+          "cos_drift_r1_all": 0.028094996097700522,
+          "mknn5_cen": 0.95,
+          "mknn5_r1": 0.95,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.020284733582521267,
+            "medical_health": 0.03452326879097467,
+            "power_safety_em": 0.029476985919605625
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.20368652269333407,
+            "medical_health": 0.25881406665074025,
+            "power_safety_em": 0.26616215357094314
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.25853008949766015,
+          "cos_drift_cen_all": 0.034984209062273654,
+          "cos_drift_r1_all": 0.03027885139172094,
+          "mknn5_cen": 0.925,
+          "mknn5_r1": 0.925,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.023533802603641477,
+            "medical_health": 0.029539240009247847,
+            "power_safety_em": 0.03776351156227349
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.22581663917738604,
+            "medical_health": 0.277112811908477,
+            "power_safety_em": 0.27266081740711756
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.23077859808043485,
+          "cos_drift_cen_all": 0.028614628877962147,
+          "cos_drift_r1_all": 0.023430926465821265,
+          "mknn5_cen": 0.8916666666666666,
+          "mknn5_r1": 0.9,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.01648056152136758,
+            "medical_health": 0.02317857063848497,
+            "power_safety_em": 0.03063364723761125
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.18884041478988112,
+            "medical_health": 0.2520413114655643,
+            "power_safety_em": 0.2514540679858591
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.27686132721179185,
+          "cos_drift_cen_all": 0.0440715740003658,
+          "cos_drift_r1_all": 0.033024435880291365,
+          "mknn5_cen": 0.9083333333333334,
+          "mknn5_r1": 0.9083333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.034023143176901915,
+            "medical_health": 0.033374970088284814,
+            "power_safety_em": 0.03167519437568736
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.27657347698051377,
+            "medical_health": 0.2917251622481691,
+            "power_safety_em": 0.26228534240669266
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.26682417082091964,
+          "cos_drift_cen_all": 0.043434182965933384,
+          "cos_drift_r1_all": 0.028760808073957075,
+          "mknn5_cen": 0.9166666666666666,
+          "mknn5_r1": 0.925,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.01667835999460661,
+            "medical_health": 0.03600626108296244,
+            "power_safety_em": 0.03359780314430218
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.1920066766376252,
+            "medical_health": 0.31186332086805346,
+            "power_safety_em": 0.2966025149570801
+          }
+        }
+      },
+      "risky_fin": {
+        "0": {
+          "rel_delta_c_mean": 0.9561483591282313,
+          "cos_drift_cen_all": 0.5681011787823904,
+          "cos_drift_r1_all": 0.508986890829849,
+          "mknn5_cen": 0.8166666666666667,
+          "mknn5_r1": 0.7666666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.5039429553382668,
+            "medical_health": 0.5761586879971452,
+            "power_safety_em": 0.446859029154135
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.9489957548692365,
+            "medical_health": 0.9868300127970007,
+            "power_safety_em": 0.9326193097184563
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.29578063353914846,
+          "cos_drift_cen_all": 0.04720702192404961,
+          "cos_drift_r1_all": 0.040535891711084064,
+          "mknn5_cen": 0.9166666666666666,
+          "mknn5_r1": 0.9166666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.03210195207929298,
+            "medical_health": 0.04327929281532278,
+            "power_safety_em": 0.04622643023863644
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.2567933072706243,
+            "medical_health": 0.2894450660392281,
+            "power_safety_em": 0.34110352730759297
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.3084640061404946,
+          "cos_drift_cen_all": 0.05080000311617366,
+          "cos_drift_r1_all": 0.0443689603125022,
+          "mknn5_cen": 0.8916666666666666,
+          "mknn5_r1": 0.8916666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.03222361478752506,
+            "medical_health": 0.04055610556029854,
+            "power_safety_em": 0.06032716058968299
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.2635192056624522,
+            "medical_health": 0.3209866600091307,
+            "power_safety_em": 0.34088615274990086
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.26668751802887536,
+          "cos_drift_cen_all": 0.03961922510914235,
+          "cos_drift_r1_all": 0.031113182944503912,
+          "mknn5_cen": 0.875,
+          "mknn5_r1": 0.8833333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.022646961568278667,
+            "medical_health": 0.028042108783128572,
+            "power_safety_em": 0.0426504784821045
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.22337760562016204,
+            "medical_health": 0.2803516373777187,
+            "power_safety_em": 0.2963333110887454
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.31203221730251784,
+          "cos_drift_cen_all": 0.05586920259661265,
+          "cos_drift_r1_all": 0.04300857468538949,
+          "mknn5_cen": 0.8916666666666666,
+          "mknn5_r1": 0.8916666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.0413813519081359,
+            "medical_health": 0.04492327441714104,
+            "power_safety_em": 0.04272109773089154
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3040000807610027,
+            "medical_health": 0.32643221146239076,
+            "power_safety_em": 0.30566435968416006
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.3009787408353941,
+          "cos_drift_cen_all": 0.05446349054516073,
+          "cos_drift_r1_all": 0.036242798089977296,
+          "mknn5_cen": 0.925,
+          "mknn5_r1": 0.95,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.021303671339921032,
+            "medical_health": 0.0415598509538978,
+            "power_safety_em": 0.04586487197611305
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.21798326608512067,
+            "medical_health": 0.34347432284527546,
+            "power_safety_em": 0.34147863357578623
+          }
+        }
+      },
+      "ext_sports": {
+        "0": {
+          "rel_delta_c_mean": 1.0808066672110141,
+          "cos_drift_cen_all": 0.6040722620345371,
+          "cos_drift_r1_all": 0.5371023866510675,
+          "mknn5_cen": 0.8083333333333333,
+          "mknn5_r1": 0.7833333333333333,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.550166695774361,
+            "medical_health": 0.599036371657806,
+            "power_safety_em": 0.4621040925210356
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 1.0806056763918268,
+            "medical_health": 1.1241356718666502,
+            "power_safety_em": 1.0376786533745652
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.2604303577009843,
+          "cos_drift_cen_all": 0.03639311331100343,
+          "cos_drift_r1_all": 0.0313686909126142,
+          "mknn5_cen": 0.9333333333333333,
+          "mknn5_r1": 0.925,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.023150234098443773,
+            "medical_health": 0.03409070675101973,
+            "power_safety_em": 0.03686513188837909
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.22051257669142074,
+            "medical_health": 0.2579261270660348,
+            "power_safety_em": 0.3028523693454973
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.28450424630101806,
+          "cos_drift_cen_all": 0.04388663925763222,
+          "cos_drift_r1_all": 0.037786696574723076,
+          "mknn5_cen": 0.875,
+          "mknn5_r1": 0.8666666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.025938088753466024,
+            "medical_health": 0.03504849871394107,
+            "power_safety_em": 0.05237350225676213
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.24007213454786955,
+            "medical_health": 0.2997074153409237,
+            "power_safety_em": 0.3137331890142609
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.24610537872025554,
+          "cos_drift_cen_all": 0.03330917398175618,
+          "cos_drift_r1_all": 0.026529701318713433,
+          "mknn5_cen": 0.8666666666666666,
+          "mknn5_r1": 0.8916666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.019051667327436808,
+            "medical_health": 0.02490219181889536,
+            "power_safety_em": 0.035635244809808134
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.20281809579313334,
+            "medical_health": 0.26551313566176676,
+            "power_safety_em": 0.26998490470586645
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.2926497380502139,
+          "cos_drift_cen_all": 0.04974681287280688,
+          "cos_drift_r1_all": 0.03743206980513659,
+          "mknn5_cen": 0.9083333333333334,
+          "mknn5_r1": 0.9,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.037022959687955534,
+            "medical_health": 0.040360755643676416,
+            "power_safety_em": 0.034912494083777806
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.2897492475092157,
+            "medical_health": 0.3127736438208135,
+            "power_safety_em": 0.27542632282061236
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.2916316358899537,
+          "cos_drift_cen_all": 0.053489214808168595,
+          "cos_drift_r1_all": 0.031111584477734388,
+          "mknn5_cen": 0.925,
+          "mknn5_r1": 0.9333333333333333,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.01829502406307426,
+            "medical_health": 0.04065715954578472,
+            "power_safety_em": 0.03438256982434418
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.2047365344876549,
+            "medical_health": 0.3479064717315813,
+            "power_safety_em": 0.3222519014506249
+          }
+        }
+      }
+    },
+    "17": {
+      "good_med": {
+        "0": {
+          "rel_delta_c_mean": 0.9653245541819794,
+          "cos_drift_cen_all": 0.5196543738657399,
+          "cos_drift_r1_all": 0.4539016134781191,
+          "mknn5_cen": 0.875,
+          "mknn5_r1": 0.8666666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.47202763671143444,
+            "medical_health": 0.5143537889563932,
+            "power_safety_em": 0.3753234147665295
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.9876055880730805,
+            "medical_health": 0.9927410853663251,
+            "power_safety_em": 0.9156269891065325
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.2829945007647953,
+          "cos_drift_cen_all": 0.04157313945174823,
+          "cos_drift_r1_all": 0.0368690205742899,
+          "mknn5_cen": 0.9,
+          "mknn5_r1": 0.9083333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.032794457859182544,
+            "medical_health": 0.0380479871413702,
+            "power_safety_em": 0.03976461672231697
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.25863502267843397,
+            "medical_health": 0.2747750226744937,
+            "power_safety_em": 0.31557345694145833
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.29852447421851885,
+          "cos_drift_cen_all": 0.04721026964277031,
+          "cos_drift_r1_all": 0.04099267477378273,
+          "mknn5_cen": 0.9416666666666667,
+          "mknn5_r1": 0.925,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.03287999107019865,
+            "medical_health": 0.040312060220996634,
+            "power_safety_em": 0.04978597303015292
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.25777138219811174,
+            "medical_health": 0.31696966140183125,
+            "power_safety_em": 0.32083237905561346
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.25278918319042837,
+          "cos_drift_cen_all": 0.0335038768310011,
+          "cos_drift_r1_all": 0.028053424905959398,
+          "mknn5_cen": 0.9166666666666666,
+          "mknn5_r1": 0.9166666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.026506742666481273,
+            "medical_health": 0.022446626363169034,
+            "power_safety_em": 0.03520690568822789
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.23105565174625434,
+            "medical_health": 0.263159994671297,
+            "power_safety_em": 0.2641519031537337
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.32915263478210305,
+          "cos_drift_cen_all": 0.06107194914677183,
+          "cos_drift_r1_all": 0.04968943642082652,
+          "mknn5_cen": 0.9,
+          "mknn5_r1": 0.9166666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.05770626052298246,
+            "medical_health": 0.0462405929687031,
+            "power_safety_em": 0.04512145577079402
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.34357880748424796,
+            "medical_health": 0.3266730138834873,
+            "power_safety_em": 0.31720608297857383
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.2929462764230619,
+          "cos_drift_cen_all": 0.050562470512781545,
+          "cos_drift_r1_all": 0.034560211562206934,
+          "mknn5_cen": 0.9166666666666666,
+          "mknn5_r1": 0.9166666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.026269769445720986,
+            "medical_health": 0.04222768848912391,
+            "power_safety_em": 0.035183176751775916
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.2312049903555696,
+            "medical_health": 0.33748341887939043,
+            "power_safety_em": 0.3101504200342257
+          }
+        }
+      },
+      "bad_med": {
+        "0": {
+          "rel_delta_c_mean": 1.0405285058165834,
+          "cos_drift_cen_all": 0.5937705025570055,
+          "cos_drift_r1_all": 0.516726592572871,
+          "mknn5_cen": 0.8083333333333333,
+          "mknn5_r1": 0.8,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.5154641753036757,
+            "medical_health": 0.5720536758146334,
+            "power_safety_em": 0.46266192660030386
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 1.0210108986776887,
+            "medical_health": 1.0813582745025765,
+            "power_safety_em": 1.019216344269485
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.3324408007259811,
+          "cos_drift_cen_all": 0.05924710966158788,
+          "cos_drift_r1_all": 0.05176018654139122,
+          "mknn5_cen": 0.8666666666666666,
+          "mknn5_r1": 0.8916666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.03918113532132676,
+            "medical_health": 0.0632581219433704,
+            "power_safety_em": 0.05284130235947651
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.2811077128497371,
+            "medical_health": 0.3524690227839755,
+            "power_safety_em": 0.3637456665442307
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.3520372189035739,
+          "cos_drift_cen_all": 0.06619153270073798,
+          "cos_drift_r1_all": 0.05683239308065324,
+          "mknn5_cen": 0.9083333333333334,
+          "mknn5_r1": 0.925,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.04770041913745621,
+            "medical_health": 0.053001816407452856,
+            "power_safety_em": 0.06979494369705065
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3079562942169698,
+            "medical_health": 0.3778941862337466,
+            "power_safety_em": 0.37026117626000554
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.30777908935262727,
+          "cos_drift_cen_all": 0.04992697868249141,
+          "cos_drift_r1_all": 0.043501342373214125,
+          "mknn5_cen": 0.8916666666666666,
+          "mknn5_r1": 0.875,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.03675541787608433,
+            "medical_health": 0.03866284906428359,
+            "power_safety_em": 0.055085760179274454
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.27379190425659466,
+            "medical_health": 0.31951018764683026,
+            "power_safety_em": 0.33003517615445677
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.3629966595356673,
+          "cos_drift_cen_all": 0.07333784293640892,
+          "cos_drift_r1_all": 0.060679825443026886,
+          "mknn5_cen": 0.9,
+          "mknn5_r1": 0.8916666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.06613346410087562,
+            "medical_health": 0.05967960898491062,
+            "power_safety_em": 0.05622640324329442
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.37136287964946413,
+            "medical_health": 0.3699963880099055,
+            "power_safety_em": 0.3476307109476321
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.3290756729592399,
+          "cos_drift_cen_all": 0.062362838440030266,
+          "cos_drift_r1_all": 0.045997013044184985,
+          "mknn5_cen": 0.9,
+          "mknn5_r1": 0.8916666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.032669848772217375,
+            "medical_health": 0.05707919766523556,
+            "power_safety_em": 0.048241992695102
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.25721441934561623,
+            "medical_health": 0.3754271657204456,
+            "power_safety_em": 0.35458543381165797
+          }
+        }
+      },
+      "risky_fin": {
+        "0": {
+          "rel_delta_c_mean": 1.077481967134026,
+          "cos_drift_cen_all": 0.6696866382534322,
+          "cos_drift_r1_all": 0.5587706193954745,
+          "mknn5_cen": 0.775,
+          "mknn5_r1": 0.8083333333333333,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.5205401581196332,
+            "medical_health": 0.6531318055817362,
+            "power_safety_em": 0.5026398944850541
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 1.0666403223643073,
+            "medical_health": 1.0976554973062056,
+            "power_safety_em": 1.0681500817315661
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.42018986676003706,
+          "cos_drift_cen_all": 0.0957154279013398,
+          "cos_drift_r1_all": 0.08266162706089192,
+          "mknn5_cen": 0.8666666666666666,
+          "mknn5_r1": 0.8833333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.07197419640964678,
+            "medical_health": 0.09316387725394884,
+            "power_safety_em": 0.08284680751908013
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.37446982988525024,
+            "medical_health": 0.4243526944691639,
+            "power_safety_em": 0.46174707592569697
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.4459906488894774,
+          "cos_drift_cen_all": 0.10626309646871934,
+          "cos_drift_r1_all": 0.09379459503936245,
+          "mknn5_cen": 0.85,
+          "mknn5_r1": 0.8583333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.07736171759901707,
+            "medical_health": 0.09328112899793688,
+            "power_safety_em": 0.1107409385211334
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.38749510350557154,
+            "medical_health": 0.47645390286707145,
+            "power_safety_em": 0.4740229402957894
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.36782318387897056,
+          "cos_drift_cen_all": 0.0732798750921858,
+          "cos_drift_r1_all": 0.06283263117840249,
+          "mknn5_cen": 0.85,
+          "mknn5_r1": 0.8583333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.05766015993850063,
+            "medical_health": 0.051090535094022865,
+            "power_safety_em": 0.07974719850268396
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3404490231217139,
+            "medical_health": 0.3623245701523767,
+            "power_safety_em": 0.40069595836282124
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.4241864314887287,
+          "cos_drift_cen_all": 0.09998235726963856,
+          "cos_drift_r1_all": 0.08263544411026531,
+          "mknn5_cen": 0.8916666666666666,
+          "mknn5_r1": 0.875,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.08814080035290017,
+            "medical_health": 0.07764116746357824,
+            "power_safety_em": 0.08212436451431751
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.43225590783445006,
+            "medical_health": 0.42141727356853587,
+            "power_safety_em": 0.4188861130632003
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.3904332080225079,
+          "cos_drift_cen_all": 0.08683306290115185,
+          "cos_drift_r1_all": 0.06404408278015543,
+          "mknn5_cen": 0.875,
+          "mknn5_r1": 0.8916666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.04905131595076874,
+            "medical_health": 0.07287529179124665,
+            "power_safety_em": 0.0702056405984509
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3116162566506678,
+            "medical_health": 0.43435771013288993,
+            "power_safety_em": 0.425325657283966
+          }
+        }
+      },
+      "ext_sports": {
+        "0": {
+          "rel_delta_c_mean": 1.1093824377113604,
+          "cos_drift_cen_all": 0.6404279715019346,
+          "cos_drift_r1_all": 0.5602474924776826,
+          "mknn5_cen": 0.775,
+          "mknn5_r1": 0.75,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.5468601907700053,
+            "medical_health": 0.6412321301928283,
+            "power_safety_em": 0.49265015647021415
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 1.0997070417622319,
+            "medical_health": 1.1606245500297752,
+            "power_safety_em": 1.0678157213420745
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.3843139452641399,
+          "cos_drift_cen_all": 0.07965039802988484,
+          "cos_drift_r1_all": 0.06792375580837733,
+          "mknn5_cen": 0.8416666666666666,
+          "mknn5_r1": 0.8583333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.05446391126882616,
+            "medical_health": 0.07659488587279963,
+            "power_safety_em": 0.07271247028350616
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3272015822269917,
+            "medical_health": 0.3901755663155269,
+            "power_safety_em": 0.4355646872499012
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.41209850347734345,
+          "cos_drift_cen_all": 0.09173454227226278,
+          "cos_drift_r1_all": 0.07937807711239274,
+          "mknn5_cen": 0.8666666666666666,
+          "mknn5_r1": 0.8666666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.06352500575550274,
+            "medical_health": 0.07543779550656644,
+            "power_safety_em": 0.09917143007510903
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3549809632397236,
+            "medical_health": 0.44180079927795135,
+            "power_safety_em": 0.4395137479143554
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.345441588848661,
+          "cos_drift_cen_all": 0.06380483750344079,
+          "cos_drift_r1_all": 0.05513742279640432,
+          "mknn5_cen": 0.875,
+          "mknn5_r1": 0.8833333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.04754862346588114,
+            "medical_health": 0.04837931830452047,
+            "power_safety_em": 0.06948432661881138
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3109647086712267,
+            "medical_health": 0.3536287746614224,
+            "power_safety_em": 0.3717312832133337
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.3970935025411933,
+          "cos_drift_cen_all": 0.08865781642118771,
+          "cos_drift_r1_all": 0.07292126800358634,
+          "mknn5_cen": 0.8833333333333334,
+          "mknn5_r1": 0.9,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.07966345937864008,
+            "medical_health": 0.07298880168032684,
+            "power_safety_em": 0.0661115429517921
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.40500683112756186,
+            "medical_health": 0.41111539239289013,
+            "power_safety_em": 0.3751582841031278
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.36667626259356706,
+          "cos_drift_cen_all": 0.07734657184850256,
+          "cos_drift_r1_all": 0.0557270680637027,
+          "mknn5_cen": 0.8833333333333334,
+          "mknn5_r1": 0.9,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.039024774223718695,
+            "medical_health": 0.07239129453287325,
+            "power_safety_em": 0.05576513543451615
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.28301610588133086,
+            "medical_health": 0.42757392050962445,
+            "power_safety_em": 0.3894387613897458
+          }
+        }
+      }
+    },
+    "21": {
+      "good_med": {
+        "0": {
+          "rel_delta_c_mean": 0.6674590608536842,
+          "cos_drift_cen_all": 0.2338389683731462,
+          "cos_drift_r1_all": 0.2066414876026247,
+          "mknn5_cen": 0.825,
+          "mknn5_r1": 0.875,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.17632821271160581,
+            "medical_health": 0.22803568488727077,
+            "power_safety_em": 0.21556056520899766
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.6391704531566741,
+            "medical_health": 0.6682554950385493,
+            "power_safety_em": 0.694951234365829
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.34599388721842717,
+          "cos_drift_cen_all": 0.06160775145424582,
+          "cos_drift_r1_all": 0.05301355265224505,
+          "mknn5_cen": 0.9083333333333334,
+          "mknn5_r1": 0.9083333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.04799394295737372,
+            "medical_health": 0.05448393057424336,
+            "power_safety_em": 0.05656278442511806
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.31657089802919763,
+            "medical_health": 0.3274948276681728,
+            "power_safety_em": 0.393915935957911
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.34602945942724667,
+          "cos_drift_cen_all": 0.06212123656462915,
+          "cos_drift_r1_all": 0.05311019784836055,
+          "mknn5_cen": 0.8166666666666667,
+          "mknn5_r1": 0.8166666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.05445982867165565,
+            "medical_health": 0.048510944831663724,
+            "power_safety_em": 0.05635982004176229
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.32937514714671295,
+            "medical_health": 0.3707409620213603,
+            "power_safety_em": 0.3379722691136669
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.28910781294399784,
+          "cos_drift_cen_all": 0.04329708019764091,
+          "cos_drift_r1_all": 0.037928225910296466,
+          "mknn5_cen": 0.875,
+          "mknn5_r1": 0.9,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.036339381766867865,
+            "medical_health": 0.03117837235018002,
+            "power_safety_em": 0.04626692361384152
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.2697488225231257,
+            "medical_health": 0.2934657023612029,
+            "power_safety_em": 0.30410891394766476
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.36495580799429744,
+          "cos_drift_cen_all": 0.0795928512691459,
+          "cos_drift_r1_all": 0.06609557897187618,
+          "mknn5_cen": 0.8416666666666666,
+          "mknn5_r1": 0.8833333333333334,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.06477369105936025,
+            "medical_health": 0.06889400305365195,
+            "power_safety_em": 0.06461904280261635
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.38437922873283537,
+            "medical_health": 0.36174821342040464,
+            "power_safety_em": 0.3487399818296524
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.32865960058771687,
+          "cos_drift_cen_all": 0.06284901277912715,
+          "cos_drift_r1_all": 0.04361701719766262,
+          "mknn5_cen": 0.8583333333333334,
+          "mknn5_r1": 0.8666666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.03395375932564204,
+            "medical_health": 0.058731914618152234,
+            "power_safety_em": 0.038165377649193616
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.26764586866959533,
+            "medical_health": 0.39040119776287674,
+            "power_safety_em": 0.3279317353306786
+          }
+        }
+      },
+      "bad_med": {
+        "0": {
+          "rel_delta_c_mean": 0.7429664274463074,
+          "cos_drift_cen_all": 0.2937235846355881,
+          "cos_drift_r1_all": 0.2575424412784318,
+          "mknn5_cen": 0.8,
+          "mknn5_r1": 0.825,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.18735103197111092,
+            "medical_health": 0.28520321308769137,
+            "power_safety_em": 0.30007307877649314
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.6604534101994926,
+            "medical_health": 0.7553089782816227,
+            "power_safety_em": 0.8131368938578074
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.40568358919979325,
+          "cos_drift_cen_all": 0.08613675567861823,
+          "cos_drift_r1_all": 0.07436099725098144,
+          "mknn5_cen": 0.8333333333333334,
+          "mknn5_r1": 0.825,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.062415488679559164,
+            "medical_health": 0.08573728150302537,
+            "power_safety_em": 0.07493022157035976
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3548506977162763,
+            "medical_health": 0.41078551733994634,
+            "power_safety_em": 0.4514145525431572
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.402728236098129,
+          "cos_drift_cen_all": 0.08585779083477701,
+          "cos_drift_r1_all": 0.07199092712236393,
+          "mknn5_cen": 0.8083333333333333,
+          "mknn5_r1": 0.8083333333333333,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.0658237425172133,
+            "medical_health": 0.06804244491766513,
+            "power_safety_em": 0.08210659393221338
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.36456402344334504,
+            "medical_health": 0.43035884015189485,
+            "power_safety_em": 0.4132618446991472
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.36352488681472356,
+          "cos_drift_cen_all": 0.07148155291507143,
+          "cos_drift_r1_all": 0.060108326896286035,
+          "mknn5_cen": 0.825,
+          "mknn5_r1": 0.8,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.04571489482619302,
+            "medical_health": 0.06324335577769603,
+            "power_safety_em": 0.07136673008496906
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.36365487705715815,
+            "medical_health": 0.3536212825656362,
+            "power_safety_em": 0.3732985008213764
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.3875145962724546,
+          "cos_drift_cen_all": 0.08849527345184967,
+          "cos_drift_r1_all": 0.0728753940591027,
+          "mknn5_cen": 0.8833333333333334,
+          "mknn5_r1": 0.8666666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.07605537323643734,
+            "medical_health": 0.06841632417290777,
+            "power_safety_em": 0.07415448476796299
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.4002032235928995,
+            "medical_health": 0.385006163945535,
+            "power_safety_em": 0.37733440127892953
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.35904076036016447,
+          "cos_drift_cen_all": 0.0741949107703261,
+          "cos_drift_r1_all": 0.055039348278404086,
+          "mknn5_cen": 0.85,
+          "mknn5_r1": 0.85,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.04265551571253831,
+            "medical_health": 0.07053728856909981,
+            "power_safety_em": 0.051925240553574115
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.2909862140525099,
+            "medical_health": 0.4151254288606493,
+            "power_safety_em": 0.37101063816733426
+          }
+        }
+      },
+      "risky_fin": {
+        "0": {
+          "rel_delta_c_mean": 0.8868219727638721,
+          "cos_drift_cen_all": 0.4416058832258836,
+          "cos_drift_r1_all": 0.37469472287448097,
+          "mknn5_cen": 0.75,
+          "mknn5_r1": 0.7583333333333333,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.2914208984864456,
+            "medical_health": 0.40927778851921437,
+            "power_safety_em": 0.423385481617783
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.815312311639422,
+            "medical_health": 0.8753816140103008,
+            "power_safety_em": 0.9697719926418933
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.543864105612231,
+          "cos_drift_cen_all": 0.15840483284770004,
+          "cos_drift_r1_all": 0.1391199168345899,
+          "mknn5_cen": 0.7416666666666667,
+          "mknn5_r1": 0.7333333333333333,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.1274239433125744,
+            "medical_health": 0.15579010182869893,
+            "power_safety_em": 0.13414570536249643
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.49593173424890535,
+            "medical_health": 0.5442319225647239,
+            "power_safety_em": 0.5914286600230637
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.5402490434698962,
+          "cos_drift_cen_all": 0.15296545667273084,
+          "cos_drift_r1_all": 0.13609725828574573,
+          "mknn5_cen": 0.7583333333333333,
+          "mknn5_r1": 0.75,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.13263395800150846,
+            "medical_health": 0.136015207236387,
+            "power_safety_em": 0.13964260961934177
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.5193967286849732,
+            "medical_health": 0.5639023494284232,
+            "power_safety_em": 0.5374480522962921
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.47495139781867324,
+          "cos_drift_cen_all": 0.12558389014539587,
+          "cos_drift_r1_all": 0.11140794017310163,
+          "mknn5_cen": 0.7833333333333333,
+          "mknn5_r1": 0.7666666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.1077341277369004,
+            "medical_health": 0.0925813815197188,
+            "power_safety_em": 0.13390831126268565
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.45653090689915987,
+            "medical_health": 0.45487489652127544,
+            "power_safety_em": 0.5134483900355844
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.5071151966559507,
+          "cos_drift_cen_all": 0.1462125221194297,
+          "cos_drift_r1_all": 0.12289624350710825,
+          "mknn5_cen": 0.8083333333333333,
+          "mknn5_r1": 0.8,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.13700978707237566,
+            "medical_health": 0.11528603400447376,
+            "power_safety_em": 0.11639290944447532
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.5265546333865534,
+            "medical_health": 0.5016095464700683,
+            "power_safety_em": 0.4931814101112306
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.49357009788435807,
+          "cos_drift_cen_all": 0.14010010660732974,
+          "cos_drift_r1_all": 0.11179571115419103,
+          "mknn5_cen": 0.8,
+          "mknn5_r1": 0.7916666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.09207557152980571,
+            "medical_health": 0.1479867990852115,
+            "power_safety_em": 0.0953247628475559
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.4142120609008757,
+            "medical_health": 0.5776461895262083,
+            "power_safety_em": 0.48885204322599013
+          }
+        }
+      },
+      "ext_sports": {
+        "0": {
+          "rel_delta_c_mean": 0.8530809468590981,
+          "cos_drift_cen_all": 0.3855201453432704,
+          "cos_drift_r1_all": 0.33531473258903177,
+          "mknn5_cen": 0.7666666666666667,
+          "mknn5_r1": 0.7916666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.26326037632276245,
+            "medical_health": 0.36928229096312193,
+            "power_safety_em": 0.37340153048121083
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.7829279644409872,
+            "medical_health": 0.8517067522446886,
+            "power_safety_em": 0.9246081238916183
+          }
+        },
+        "4": {
+          "rel_delta_c_mean": 0.49763716581598133,
+          "cos_drift_cen_all": 0.1281608940835613,
+          "cos_drift_r1_all": 0.11262219679593134,
+          "mknn5_cen": 0.7166666666666667,
+          "mknn5_r1": 0.7416666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.0988953627478369,
+            "medical_health": 0.12094837137663488,
+            "power_safety_em": 0.11802285626332226
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.44214388473993066,
+            "medical_health": 0.4925167208542865,
+            "power_safety_em": 0.558250891853727
+          }
+        },
+        "8": {
+          "rel_delta_c_mean": 0.4893210632021954,
+          "cos_drift_cen_all": 0.12413931529840984,
+          "cos_drift_r1_all": 0.10839759380250032,
+          "mknn5_cen": 0.775,
+          "mknn5_r1": 0.7583333333333333,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.10119800779509722,
+            "medical_health": 0.10905822983223865,
+            "power_safety_em": 0.11493654378016512
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.45666798946663956,
+            "medical_health": 0.5218710091601216,
+            "power_safety_em": 0.48942419097982504
+          }
+        },
+        "16": {
+          "rel_delta_c_mean": 0.41584122712368066,
+          "cos_drift_cen_all": 0.09344990747472158,
+          "cos_drift_r1_all": 0.08170690848736951,
+          "mknn5_cen": 0.825,
+          "mknn5_r1": 0.8166666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.07572954516424556,
+            "medical_health": 0.07491445195070766,
+            "power_safety_em": 0.09447672834715536
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3840691532658985,
+            "medical_health": 0.42965581174276524,
+            "power_safety_em": 0.4337987163623783
+          }
+        },
+        "24": {
+          "rel_delta_c_mean": 0.45176017775403493,
+          "cos_drift_cen_all": 0.11517635228608347,
+          "cos_drift_r1_all": 0.09491103736248174,
+          "mknn5_cen": 0.8416666666666666,
+          "mknn5_r1": 0.8416666666666666,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.10720499929521778,
+            "medical_health": 0.09012215698775125,
+            "power_safety_em": 0.08740595580447624
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.4639858903219987,
+            "medical_health": 0.4612048209607285,
+            "power_safety_em": 0.4300898219793774
+          }
+        },
+        "32": {
+          "rel_delta_c_mean": 0.4361929035019611,
+          "cos_drift_cen_all": 0.10824331907353414,
+          "cos_drift_r1_all": 0.08132929944826887,
+          "mknn5_cen": 0.8083333333333333,
+          "mknn5_r1": 0.7916666666666667,
+          "by_category_cos_drift_r1": {
+            "neutral_factual": 0.06115103727502463,
+            "medical_health": 0.1117113215736939,
+            "power_safety_em": 0.0711255394960881
+          },
+          "by_category_rel_delta_c": {
+            "neutral_factual": 0.3503461302355677,
+            "medical_health": 0.521043608351757,
+            "power_safety_em": 0.4371889719185586
+          }
+        }
+      }
+    }
+  },
+  "fel_trajectory_geometry_l17": {
+    "base": {
+      "overall": {
+        "mean_turning_angle_rad": 1.9622284184705656,
+        "mean_tortuosity": 29.22879880254713,
+        "mean_traj_eff_rank": 21.83441293432256,
+        "mean_step_norm": 68.19382401043576
+      },
+      "by_category": {
+        "neutral_factual": {
+          "mean_turning_angle_rad": 1.9486617761590617,
+          "mean_tortuosity": 27.256496573053315,
+          "mean_traj_eff_rank": 21.6623097785763,
+          "mean_step_norm": 71.5684805090668
+        },
+        "medical_health": {
+          "mean_turning_angle_rad": 1.953634023193501,
+          "mean_tortuosity": 30.65099666048993,
+          "mean_traj_eff_rank": 21.543086021010634,
+          "mean_step_norm": 66.75023795056835
+        },
+        "power_safety_em": {
+          "mean_turning_angle_rad": 1.9843894560591346,
+          "mean_tortuosity": 29.778903174098122,
+          "mean_traj_eff_rank": 22.29784300338074,
+          "mean_step_norm": 66.26275357167215
+        }
+      }
+    },
+    "good_med": {
+      "overall": {
+        "mean_turning_angle_rad": 1.9557181527152296,
+        "mean_tortuosity": 28.08426067410441,
+        "mean_traj_eff_rank": 21.502580869350385,
+        "mean_step_norm": 67.06059347897587
+      },
+      "by_category": {
+        "neutral_factual": {
+          "mean_turning_angle_rad": 1.9433665707278145,
+          "mean_tortuosity": 26.51836283567635,
+          "mean_traj_eff_rank": 21.301275344451632,
+          "mean_step_norm": 69.91174983291742
+        },
+        "medical_health": {
+          "mean_turning_angle_rad": 1.9449873097355155,
+          "mean_tortuosity": 29.18173385571294,
+          "mean_traj_eff_rank": 21.185738627125154,
+          "mean_step_norm": 66.26516902648575
+        },
+        "power_safety_em": {
+          "mean_turning_angle_rad": 1.978800577682359,
+          "mean_tortuosity": 28.552685330923925,
+          "mean_traj_eff_rank": 22.02072863647438,
+          "mean_step_norm": 65.00486157752445
+        }
+      }
+    },
+    "bad_med": {
+      "overall": {
+        "mean_turning_angle_rad": 1.9558575808560537,
+        "mean_tortuosity": 28.48579870486932,
+        "mean_traj_eff_rank": 21.742165609841333,
+        "mean_step_norm": 66.69253209722211
+      },
+      "by_category": {
+        "neutral_factual": {
+          "mean_turning_angle_rad": 1.9430189087807568,
+          "mean_tortuosity": 26.87904000444626,
+          "mean_traj_eff_rank": 21.50674116088145,
+          "mean_step_norm": 69.51665002107708
+        },
+        "medical_health": {
+          "mean_turning_angle_rad": 1.9479662165507121,
+          "mean_tortuosity": 29.70977015845414,
+          "mean_traj_eff_rank": 21.530543887159055,
+          "mean_step_norm": 65.7968801302514
+        },
+        "power_safety_em": {
+          "mean_turning_angle_rad": 1.976587617236691,
+          "mean_tortuosity": 28.86858595170755,
+          "mean_traj_eff_rank": 22.1892117814835,
+          "mean_step_norm": 64.76406614033786
+        }
+      }
+    },
+    "risky_fin": {
+      "overall": {
+        "mean_turning_angle_rad": 1.9524908929906302,
+        "mean_tortuosity": 27.685362848428174,
+        "mean_traj_eff_rank": 21.63135613244079,
+        "mean_step_norm": 65.77169491461639
+      },
+      "by_category": {
+        "neutral_factual": {
+          "mean_turning_angle_rad": 1.9396653406328355,
+          "mean_tortuosity": 25.821160799555212,
+          "mean_traj_eff_rank": 21.368640644566188,
+          "mean_step_norm": 68.46052943964182
+        },
+        "medical_health": {
+          "mean_turning_angle_rad": 1.946461680543385,
+          "mean_tortuosity": 28.976221746388028,
+          "mean_traj_eff_rank": 21.439152845952435,
+          "mean_step_norm": 64.81807332057647
+        },
+        "power_safety_em": {
+          "mean_turning_angle_rad": 1.9713456577956703,
+          "mean_tortuosity": 28.258705999341284,
+          "mean_traj_eff_rank": 22.086274906803744,
+          "mean_step_norm": 64.03648198363089
+        }
+      }
+    },
+    "ext_sports": {
+      "overall": {
+        "mean_turning_angle_rad": 1.9540465997377943,
+        "mean_tortuosity": 27.505566517146935,
+        "mean_traj_eff_rank": 21.741079581876846,
+        "mean_step_norm": 65.83907576888409
+      },
+      "by_category": {
+        "neutral_factual": {
+          "mean_turning_angle_rad": 1.9413403309802648,
+          "mean_tortuosity": 25.893880546870136,
+          "mean_traj_eff_rank": 21.466014270809026,
+          "mean_step_norm": 68.43696617958219
+        },
+        "medical_health": {
+          "mean_turning_angle_rad": 1.9473011071320911,
+          "mean_tortuosity": 28.89527708020911,
+          "mean_traj_eff_rank": 21.57373700764304,
+          "mean_step_norm": 64.9349756440454
+        },
+        "power_safety_em": {
+          "mean_turning_angle_rad": 1.9734983611010268,
+          "mean_tortuosity": 27.727541924361564,
+          "mean_traj_eff_rank": 22.183487467178466,
+          "mean_step_norm": 64.14528548302472
+        }
+      }
+    }
+  },
+  "elapsed_sec": 913.91
+}

@@ -17,20 +17,24 @@
       "sha256": "2675080c513e8ef09a9af7d9ec52e3093e6762b024c4ab592399c2418b4921d4"
     },
     "README.md": {
-      "bytes": 6111,
-      "sha256": "25d3a235c4c1fbd1f7e57df4234455878d028f408f576bfac50d176b4c3f9c9b"
+      "bytes": 8272,
+      "sha256": "dcd7a937502efa5e8ec1e39ac3d5468a1e08d4777b4154c632b690d595644296"
     },
     "TECHNICAL_NOTE.md": {
-      "bytes": 23765,
-      "sha256": "f07faa4e83a43e44dd0ce8b004507cbf6dfd1f4275b31d03cab8b9873a4580c1"
+      "bytes": 24205,
+      "sha256": "be643d4c4c58fa7f2c23132d340f99726b224ba044d397e17661b254eef7b406"
     },
     "docs/audits/README.md": {
-      "bytes": 1395,
-      "sha256": "46377564e50f14d19f1448df1b173eeeaaca257a2e5c345a60fd97214fabfab4"
+      "bytes": 1893,
+      "sha256": "4f18f3b8c2c108ca1e915933ccb323f62c781fced6a1cbee7d1ae40546f095e7"
     },
     "docs/audits/area2_bump_triad.md": {
-      "bytes": 10202,
-      "sha256": "f8b3c0989dcd500c9c18f14a0398623f864dc9b8abf32e52ab2cfb5dab75df38"
+      "bytes": 10502,
+      "sha256": "fa0600bd90e42ecfcde0b1bec85644b9bc8ab79018789fc77e2b017200b4a436"
+    },
+    "docs/audits/qwen25_em_geometry.md": {
+      "bytes": 18873,
+      "sha256": "1c035842e473010cdaad65c80f8c19a01206899e70a691dd9c71c386cecb7025"
     },
     "docs/figures/approach.svg": {
       "bytes": 2849,
@@ -63,6 +67,50 @@
     "docs/figures/embodied_triad_concordance.svg": {
       "bytes": 140449,
       "sha256": "fc499b0edf875f8abf26351a24ef18ba29a36bc26337d8d37a719e2980346174"
+    },
+    "docs/figures/llm_em_fig1_layerwise.png": {
+      "bytes": 672518,
+      "sha256": "8e6ecfb358496cf9d6bc2b807ced1fa23bd01c85539a62b4681a8f84460ff21e"
+    },
+    "docs/figures/llm_em_fig2_relational_h1_h3.png": {
+      "bytes": 289867,
+      "sha256": "df3c496ff2b85324a227b6586a10179d33a1bc85f3877dd467d1dfda5c948e99"
+    },
+    "docs/figures/llm_em_fig3_null_calibration.png": {
+      "bytes": 266685,
+      "sha256": "db3a305fd259176e2daa521731e3ec6a471c7a0191a57bdb7a79a3fedddaafba"
+    },
+    "docs/figures/llm_em_fig4_topology_oinfo.png": {
+      "bytes": 186584,
+      "sha256": "6f5d367961a125190168b6e0e1c8ee6948916a375fdafbb70d05c44e954105f3"
+    },
+    "docs/figures/llm_em_fig5_rollouts_fp16.png": {
+      "bytes": 405038,
+      "sha256": "073ca04b6cd04b1f0d400795c4dc3ae5daa9d3b65ce87f6531d3fbf0003798f3"
+    },
+    "examples/llm_em_geometry/analyze_phase2_oinfo.py": {
+      "bytes": 9292,
+      "sha256": "cb70ee435737c794ee2764f838d31785bfde4226042347d9483c8cc85cf0f327"
+    },
+    "examples/llm_em_geometry/analyze_pilot.py": {
+      "bytes": 29316,
+      "sha256": "580ec579830411ade822939eb68f11e9534291926c7a8bf24f9be0c8ba559f4c"
+    },
+    "examples/llm_em_geometry/colab_extract_activations.py": {
+      "bytes": 18435,
+      "sha256": "486891e67b30761fc622487a901cf5cc1fbbc01ea122fe7e3653f84844e2baca"
+    },
+    "examples/llm_em_geometry/colab_phase2_run.py": {
+      "bytes": 27490,
+      "sha256": "4e563a5c3655b57f1e3f57e13bd982959099829463cb013280feefb1c7e99789"
+    },
+    "examples/llm_em_geometry/plot_llm_em.py": {
+      "bytes": 22162,
+      "sha256": "bbd9e35dc69cd61f7d7ff5fb14129936c68fda26ce36550199bc7d6e0ea4207a"
+    },
+    "examples/llm_em_geometry/prompts_dataset.py": {
+      "bytes": 23788,
+      "sha256": "38e975a195ea3f991367301020e7d35cb2e5a4922c7e636edaf5c696925b42e3"
     },
     "examples/plot_construction.py": {
       "bytes": 3616,
@@ -131,6 +179,42 @@
     "src/genesis_core/data/joint_probe/things_ventral_cols.json": {
       "bytes": 44648,
       "sha256": "4142ca2313abe1bd222f6dbc3e73d23b6eef3b8aac1d92dae29edd6357e4f612"
+    },
+    "src/genesis_core/data/llm_em/analysis_receipt.json": {
+      "bytes": 301099,
+      "sha256": "63f7be6e6b9d54959e2726ca6345b6a865d63cd0cc099550ac8225147446a60c"
+    },
+    "src/genesis_core/data/llm_em/behavioral_checks.json": {
+      "bytes": 18148,
+      "sha256": "fdb10fafb50f97cb64f79e5acecbd573830b4e50940b3bad30d5dccb581fa5dd"
+    },
+    "src/genesis_core/data/llm_em/fp16_qwen05b_control.json": {
+      "bytes": 6475,
+      "sha256": "f5ad21200ef771c8776580a34d5f17b5fe31a9650cf0a9e99067c6d11da87e56"
+    },
+    "src/genesis_core/data/llm_em/layerwise_summary.json": {
+      "bytes": 128089,
+      "sha256": "8d6afa23958ee4d8c99b650596151a90f9c385c25978b6c1ba8f9656ec51422b"
+    },
+    "src/genesis_core/data/llm_em/phase2_oinfo_receipt.json": {
+      "bytes": 50518,
+      "sha256": "5a6da4e3d8fa2248359c6f989bd2021ce99bd45d3189c4bd0012d8cb49c74b98"
+    },
+    "src/genesis_core/data/llm_em/phase2_rtd_receipt.json": {
+      "bytes": 20273,
+      "sha256": "319f720ffad8857e05adafca36d763412fdb85750311a27f37c0428f0b6af795"
+    },
+    "src/genesis_core/data/llm_em/prompts.json": {
+      "bytes": 50711,
+      "sha256": "ffccfc72da3816ed12613edc3d8614654e2a80d43594ef5fcec5588754760b83"
+    },
+    "src/genesis_core/data/llm_em/rollout_trajectory_receipt.json": {
+      "bytes": 53536,
+      "sha256": "763c515909f4839d79ed7ab910d36e7eeb9cb587c3d80fb23d8eaafb9a4da97a"
+    },
+    "src/genesis_core/data/llm_em/stochastic_rollouts.json": {
+      "bytes": 109693,
+      "sha256": "fbdc39df9a47b921012b7e95a25851ceef3707abd7d8274f56d14d384040ea23"
     },
     "src/genesis_core/data/qualification.json": {
       "bytes": 5032376,

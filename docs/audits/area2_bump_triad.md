@@ -1,6 +1,8 @@
 # Case Study 2: 3-Way Brain / Body / Learned Sensorimotor RNN Audit on `NLB'21 Area2_Bump`
 
-This empirical case study applies the Genesis Core Engine (`audit_pair`, `audit_triad`, `Z_Tension_Gated`, `Z_Adaptive`, and supporting finite-sample `T3-A` diagnostics) to closed-loop macaque somatosensory cortex (`DANDI:000127`, `sub-Han_desc-train_behavior+ecephys.nwb`, **364 rewarded trials**: `193` active, `171` passive × `20` bins at `20 ms` across `[-100, +300] ms` × `65` Area 2 neurons) alongside a planar 2-link arm model and a **pure-NumPy self-supervised `SensorimotorForwardRNN`** (`hidden_dim=32`, full-sequence BPTT + Adam).
+This closed-loop dynamic contrast audit tests whether body-state confounding and metric-choice hubness traps persist under active versus passive motor perturbations — evaluating cross-substrate representational compatibility rather than attempting to rescue `Z_Tension`.
+
+This empirical case study applies the Genesis Core Engine (`audit_pair`, `audit_triad`, frozen audited baselines `Z_Tension_Gated` / `Z_Adaptive`, and supporting finite-sample `T3-A` diagnostics) to closed-loop macaque somatosensory cortex (`DANDI:000127`, `sub-Han_desc-train_behavior+ecephys.nwb`, **364 rewarded trials**: `193` active, `171` passive × `20` bins at `20 ms` across `[-100, +300] ms` × `65` Area 2 neurons) alongside a planar 2-link arm model and a **pure-NumPy self-supervised `SensorimotorForwardRNN`** (`hidden_dim=32`, full-sequence BPTT + Adam).
 
 > **Zero target leakage:** All models and constructors fit strictly on training folds with zero access to downstream targets (`Y`) or `is_passive` labels. Every audit includes a label-shuffle canary check — all canaries passed (`shuffled R² ≤ 0.0010`).
 
