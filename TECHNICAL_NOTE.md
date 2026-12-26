@@ -1,10 +1,5 @@
 # Genesis: Auditing Brain–Vision Representations and Testing Cross-Source Disagreement
 
-**Author:** Hansel Njago (`hansel@aaether.me` · `aaether.me`)  
-**Repository:** `github.com/absjaded/genesis`
-
----
-
 ## Abstract
 
 Human neural recordings are expensive and small-scale, raising a practical question: can pairing scarce brain data with frozen vision models extract more useful signal—specifically by keeping where the two *disagree*, rather than keeping only what they share? Built in `genesis_core`, a closed-form linear-algebra codebase that trains no neural networks, this technical note reports both the underlying auditing toolkit and a clean negative result on real human fMRI with static object images.
@@ -97,14 +92,14 @@ Two mechanisms likely explain this pattern, though neither was isolated with a s
 1. **Language-aligned target overlap:** The 66-dimensional `SPoSE` object-similarity space already aligns closely with language-supervised vision encoders (`OpenCLIP` / `SigLIP`), giving a second vision backbone a far higher signal-to-noise ratio than single-trial fMRI—a confound that single-source baselines alone would hide.
 2. **Noise-dominated disagreement PCA:** When static object targets do not depend on cross-source disagreement, dedicating half of a tight dimension budget to leading PCA components of raw fMRI residuals likely fills that half with high-variance physiological noise instead of predictive signal.
 
-### Next steps
+### Follow-up work
 
-1. **Reuse the harness or audit arbitrary paired representations:** The codebase is open and self-contained so anyone can plug in new paired feature matrices, replace the 50/50 linear PCA constructor with a stronger joint method, or run the full matched-capacity control suite and leakage checks directly via the dataset-agnostic `audit-pair` CLI on any paired feature and target files (`.npy`, `.csv`, or `.tsv`) without neuroimaging data:
-   ```sh
-   python -m genesis_core audit-pair --a family_a.npy --b family_b.npy --y targets.npy --out receipt.json
-   ```
-2. **Formalize finite-sample rank-correlation inference:** A companion manuscript on exact finite-sample bias (Motif-ANOVA) and category-adjustment phase transitions for pairwise rank correlation (RSA and Mantel tests) is in preparation to separate genuine structural similarity from finite-sample graph coupling.
-3. **Move beyond passive static object-similarity targets:** Recent multimodal cortical encoding results (`TRIBE` v2; d'Ascoli et al., 2026) indicate that cross-modal interaction gains peak in association cortex (temporo-parietal-occipital junction and prefrontal cortex) under dynamic audiovisual and language streams rather than in visual cortex on static images, while passive viewing still omits active behavior. Testing on dynamic multimodal streams, distribution shifts, or larger open-weight model sweeps targets the regime where cross-source disagreement is more likely to carry predictive load.
+The two directions flagged by this baseline are now live in the repository:
+
+- **Closed-loop sensorimotor follow-up:** [`studies/sensorimotor_triad/`](studies/sensorimotor_triad/) tests the same matched-capacity harness on active vs. passive macaque Area 2 perturbations paired with a 2-link biomechanical arm and a self-supervised sensorimotor RNN.
+- **Finite-sample RSA theory & verification:** [`src/genesis_core/spectral_rsa.py`](src/genesis_core/spectral_rsa.py) and the machine-checked Lean 4 suite in [`formal/`](formal/README.md) formalize the finite-sample vertex-hubness and category-balance laws for pairwise rank correlation.
+
+To run the matched-capacity pair or triad harness on your own `.npy` / `.csv` / `.tsv` matrices, see the CLI examples in [`README.md`](README.md).
 
 ---
 
@@ -176,4 +171,4 @@ To guard against target leakage and silent budget violations, automated checks v
 
 ---
 
-**Note on AI assistance.** Parts of the code, verification scripts, and drafts of this note were developed in collaboration with AI coding agents. All design choices, empirical checks, and claims are my responsibility.
+*Hansel Njago · hansel@aaether.me · aaether.me · December 2026*

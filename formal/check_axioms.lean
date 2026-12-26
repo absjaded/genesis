@@ -1,6 +1,6 @@
 import GenesisFormal
 
--- FiniteRSA / SpectralHubness.lean (Finite-Sample RSA Section 4 & genesis_core.embodied.spectral_rsa)
+-- FiniteRSA / SpectralHubness.lean (Finite-Sample RSA Section 4 & genesis_core.spectral_rsa)
 #print axioms GenesisFormal.FiniteRSA.quadratic_projection_identity
 #print axioms GenesisFormal.FiniteRSA.incNormSq_le_line_graph_bound
 #print axioms GenesisFormal.FiniteRSA.incNormSq_eq_bound_iff

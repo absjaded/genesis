@@ -1,4 +1,4 @@
-"""Track 1 (`ORC-2`): Known-truth synthetic calibration worlds for Shape C."""
+"""Known-truth synthetic calibration worlds for bounded-capacity joint probes."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def generate_orc2_regime(
     d_view: int = 96,
     seed: int = 0,
 ) -> Dict[str, np.ndarray]:
-    """Generate `(N, M1, M2, Y)` train/test splits for one of 4 pre-registered ORC-2 regimes."""
+    """Generate `(N, M1, M2, Y)` train/test splits for one of 4 synthetic calibration regimes."""
     rng = np.random.default_rng(seed)
     n = n_train + n_test
 
@@ -150,7 +150,7 @@ def run_orc2_suite(
     capacities: List[int] = CAPACITIES,
     seeds: List[int] = (101, 102, 103, 104, 105),
 ) -> Dict:
-    """Run all 4 ORC-2 calibration regimes across seeds and bounded capacities."""
+    """Run all 4 synthetic calibration regimes across seeds and bounded capacities."""
     report: Dict = {"capacities": list(capacities), "seeds": list(seeds), "regimes": {}}
 
     mid_c = capacities[len(capacities) // 2]
@@ -252,7 +252,7 @@ def main() -> None:
     out_path = out_dir / "track1_orc2_results.json"
     out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    print(f"Saved Track 1 ORC-2 calibration results to {out_path}")
+    print(f"Saved synthetic calibration results to {out_path}")
     for regime, rdata in report["regimes"].items():
         print(f"\n=== {regime} ===")
         print(f"{'Constructor':22s} | {'AUCC(R2)':>10s} | {'Best R2':>8s} | Curve {report['capacities']}")

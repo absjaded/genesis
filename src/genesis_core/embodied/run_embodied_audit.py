@@ -42,7 +42,7 @@ from ..joint_probe.metrics import (
 from .area2_bump import DEFAULT_CACHE_PATH, load_area2_bump
 from .arm2link import inverse_dynamics_2link_features, simulate_bumped_arm_dataset
 from .sensorimotor_model import make_oof_rnn_provider
-from .spectral_rsa import (
+from ..spectral_rsa import (
     audit_spectral_rsa,
     centered_midranks,
     pairwise_distance_vector,
@@ -508,7 +508,7 @@ def run_embodied_audit(
     seed: int = 42,
     skip_real_data: bool = False,
 ) -> Dict[str, Any]:
-    """Execute Experiments 1 (2-link arm), 2a/2b (Area2_Bump + controls + ablation), and 3 (T3-A RSA)."""
+    """Execute Experiments 1 (2-link arm), 2a/2b (Area2_Bump + controls + ablation), and 3 (spectral RSA)."""
     out: Dict[str, Any] = {}
 
     # Experiment 1: Closed-loop 2-link bumped biomechanical arm calibration
@@ -737,7 +737,7 @@ def run_embodied_audit(
     _print_ablation_summary("Exp 2a Block Ablation — Causal Future Vel+Force", abl_2a)
     out["exp2b_block_ablation"] = {"exp2b_post_onset": abl_2b, "exp2a_causal_future": abl_2a}
 
-    # Upgrade #2: Dual-side T3-A spectral RSA audit + Area2 Euclidean metric check
+    # Dual-side spectral RSA audit + Area2 Euclidean metric check
     spec_res = audit_spectral_rsa(
         A_2b,
         B_2b,
@@ -765,7 +765,7 @@ def run_embodied_audit(
     }
     out["exp3_area2_t3a_spectral_rsa"] = spec_res
     out["exp3_euclidean_check"] = euc_check
-    _print_spectral_summary("Exp 3 — Dual-Side T3-A Spectral RSA (Area2 vs. Proprio2Link)", spec_res, euc_check)
+    _print_spectral_summary("Exp 3 — Dual-Side Spectral RSA (Area2 vs. Proprio2Link)", spec_res, euc_check)
 
     # Experiment 4: True 3-Way Brain / Body / Learned Sensorimotor RNN Concordance
     oof_cache: Dict[str, np.ndarray] = {}
@@ -832,7 +832,7 @@ def run_embodied_audit(
     )
     _print_triad_summary("Exp 4c — 3-Way Causal Future Dynamics ([-100, +80] -> [+100, +260] ms)", exp4c)
 
-    # T3-A spectral RSA check on Brain (Area2 cosine) vs. learned RNN hidden states (Euclidean)
+    # Spectral RSA check on Brain (Area2 cosine) vs. learned RNN hidden states (Euclidean)
     M_oof_post = oof_cache["M_oof_post"]
     exp4d = audit_spectral_rsa(
         A_post,
@@ -847,7 +847,7 @@ def run_embodied_audit(
         seed=seed,
     )
     _print_spectral_summary(
-        "Exp 4d — Dual-Side T3-A Spectral RSA (Brain vs. Learned RNN)",
+        "Exp 4d — Dual-Side Spectral RSA (Brain vs. Learned RNN)",
         exp4d,
         euc_check,
     )
@@ -867,7 +867,7 @@ def run_embodied_audit(
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
     parser = argparse.ArgumentParser(
-        description="Run Genesis Embodied NeuroAI audit (2-link arm + NLB'21 Area2_Bump + T3-A RSA)."
+        description="Run Genesis Embodied NeuroAI audit (2-link arm + NLB'21 Area2_Bump + spectral RSA)."
     )
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH, help="Area2_Bump .npz cache path")
     parser.add_argument("--out", type=Path, default=DEFAULT_RECEIPT_PATH, help="Output JSON receipt path")

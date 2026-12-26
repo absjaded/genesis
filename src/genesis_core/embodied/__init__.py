@@ -1,4 +1,4 @@
-"""Embodied NeuroAI track: closed-loop 2-link arm, NLB'21 Area2_Bump, and T3-A spectral RSA."""
+"""Embodied NeuroAI track: closed-loop 2-link arm, NLB'21 Area2_Bump, and finite-sample spectral RSA."""
 
 from .arm2link import inverse_dynamics_2link_features, simulate_bumped_arm_dataset
 from .sensorimotor_model import (
@@ -6,7 +6,7 @@ from .sensorimotor_model import (
     build_sensorimotor_io,
     make_oof_rnn_provider,
 )
-from .spectral_rsa import (
+from ..spectral_rsa import (
     audit_spectral_rsa,
     centered_midranks,
     pairwise_distance_vector,

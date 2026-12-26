@@ -283,7 +283,7 @@ class JointProbeTests(unittest.TestCase):
         )
         self.assertLess(orth_ratio, 0.05)
 
-        # 3. T3-A hubness flag: heavy-tailed radial-norm view vs isotropic Gaussian
+        # 3. Spectral RSA hubness flag: heavy-tailed radial-norm view vs isotropic Gaussian
         rng = np.random.default_rng(61)
         A_hub = rng.normal(size=(120, 24)) * np.exp(rng.normal(0.0, 1.5, size=(120, 1)))
         B_gauss = rng.normal(size=(120, 24))

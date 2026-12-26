@@ -6,7 +6,7 @@ import Mathlib.Tactic
 # Spectral Hubness and Category-Adjustment Phase Transition (Finite-Sample RSA)
 
 Formalizes the universal finite-sample algebraic core of the Finite-Sample RSA manuscript (Section 4)
-(Lemmas 1–2 and Theorem 2(a)), backing `genesis_core.embodied.spectral_rsa`:
+(Lemmas 1–2 and Theorem 2(a)), backing `genesis_core.spectral_rsa`:
 
 1. **Quadratic projection identity (Lemma 1, eq. (15)):** Exact decomposition of
    edge-pair overlap sums on the complete graph `K_n` into `‖x‖₂²` and

@@ -15,7 +15,7 @@ from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
 
 from .metrics import fit_fast_ridge_loocv, predict_fast_ridge
-from ..embodied.spectral_rsa import (
+from ..spectral_rsa import (
     centered_midranks,
     pairwise_distance_vector,
     vertex_hubness_energy,
@@ -682,7 +682,7 @@ def _estimate_view_hubness(
     seed: int,
     max_n: int = 128,
 ) -> Tuple[float, float, bool]:
-    """Measure Euclidean vs. cosine T3-A vertex-hubness energy on a train subsample."""
+    """Measure Euclidean vs. cosine spectral RSA vertex-hubness energy on a train subsample."""
     n = Xs_tr.shape[0]
     if n < 8:
         return 0.0, 0.0, False
@@ -706,7 +706,7 @@ def _fit_hubness_aware_scaler(
     X_tr: np.ndarray,
     seed: int,
 ) -> Tuple[StandardScaler, float, bool, float, float, np.ndarray]:
-    """Fit StandardScaler + optional T3-A sphericalization + Frobenius scale on train."""
+    """Fit StandardScaler + optional hubness-based sphericalization + Frobenius scale on train."""
     scaler = StandardScaler(with_mean=True, with_std=True)
     Xs = np.nan_to_num(scaler.fit_transform(X_tr), nan=0.0, posinf=0.0, neginf=0.0)
     eta_euc, eta_cos, sphericalize = _estimate_view_hubness(Xs, seed=seed)
@@ -771,7 +771,7 @@ class AdaptiveTensionConstructor(BaseConstructor):
     """Unsupervised adaptive joint representation (`Z_Adaptive`).
 
     Removes the four rigid compromises of `Z_Tension` with zero access to `Y`:
-      1. Records `T3-A` vertex-hubness energy (`eta_euc`, `eta_cos`); keeps radial
+      1. Records spectral RSA vertex-hubness energy (`eta_euc`, `eta_cos`); keeps radial
          gain intact for linear readouts by default (opt-in `sphericalize_high_hubness`).
       2. Drops noisy high-dim `Block_Coboundary` (`u_A - u_B`), keeping equally
          spectral-normalized `ResA_perp`, `ResB_perp`, and `RelDiff_perp`.

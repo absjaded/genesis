@@ -1,4 +1,4 @@
-"""Unit tests for the Embodied NeuroAI track (T3-A spectral RSA + 2-link arm)."""
+"""Unit tests for the Embodied NeuroAI track (spectral RSA + 2-link arm)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import numpy as np
 
 from genesis_core.embodied.arm2link import inverse_dynamics_2link_features, simulate_bumped_arm_dataset
 from genesis_core.embodied.sensorimotor_model import SensorimotorForwardRNN
-from genesis_core.embodied.spectral_rsa import (
+from genesis_core.spectral_rsa import (
     audit_spectral_rsa,
     centered_midranks,
     pairwise_distance_vector,
