@@ -4,9 +4,17 @@
       "bytes": 89,
       "sha256": "caa85bc05c8e54999f7c46f5420c049bd5d028e83eeea8af9d4dbb61aa822b2a"
     },
+    ".github/workflows/lean.yml": {
+      "bytes": 1010,
+      "sha256": "6fa2e0b8a3cb3d9541e16d1c6d7d07e2e9b76aff339f75610fa2a43360d0af4e"
+    },
+    ".github/workflows/python.yml": {
+      "bytes": 508,
+      "sha256": "76554db3abd44aac034a6615f73dcd88336f7f69bfd3a0d276c3985f99cf2a57"
+    },
     ".gitignore": {
-      "bytes": 70,
-      "sha256": "d28269f01250e172ad0781c3a18880a66cd479561a60eaac384e0c92cd442948"
+      "bytes": 84,
+      "sha256": "6479b2b0d453dbd0aaeec18b373de7091b659bc8ba407b423adbc00480a36272"
     },
     "LICENSE": {
       "bytes": 11358,
@@ -71,6 +79,46 @@
     "examples/plot_embodied.py": {
       "bytes": 17120,
       "sha256": "e98e325c586ded8d7ab65dfd805148197a4d8ffcec12cfe0ae92a3b9d2c30d50"
+    },
+    "formal/GenesisFormal.lean": {
+      "bytes": 191,
+      "sha256": "563b5ca0343d51c541a6bed30308b8862e8f5805fbbfd8f1c93e734fd757cc7b"
+    },
+    "formal/GenesisFormal/FiniteRSA/MotifAnova.lean": {
+      "bytes": 40148,
+      "sha256": "399da322fffcc7cda4493af27cdfacd9ab0093a84a0b73ff6c4f6b6ee10e13c6"
+    },
+    "formal/GenesisFormal/FiniteRSA/SpectralHubness.lean": {
+      "bytes": 38746,
+      "sha256": "635d5af2f422ded203fd1afaa7134a63d6da5192f31ccb8862d0845320879457"
+    },
+    "formal/GenesisFormal/OrdinalCosine/Realizability.lean": {
+      "bytes": 24494,
+      "sha256": "58bdb610058ee5773b5373454e116e7f391deccd182b22129671a3b23219fb35"
+    },
+    "formal/GenesisFormal/SparseMomentSDP/ChordalBarriers.lean": {
+      "bytes": 42602,
+      "sha256": "504fedd5d0dca935a0fb8afbe127e41a81b85c2b8eb4d16eedbd4946cb60bd6a"
+    },
+    "formal/README.md": {
+      "bytes": 6521,
+      "sha256": "4120805435c0b18ca42c605aba9b7d3585bf527cff1657183d6bc9e5648fcf6c"
+    },
+    "formal/check_axioms.lean": {
+      "bytes": 3479,
+      "sha256": "7c543d998b3a1cff1e039c5d17e3a69653749a54ffc785da64954c7032924a62"
+    },
+    "formal/lake-manifest.json": {
+      "bytes": 3137,
+      "sha256": "f66ad8849ca4188f18b8d1fac758b613ed4ebd39b1151999298fa319eef66127"
+    },
+    "formal/lakefile.toml": {
+      "bytes": 248,
+      "sha256": "656f6b5101f4c7cb93f53ac47c25fd654be92699dd9bc8f2ce4870734a01e00a"
+    },
+    "formal/lean-toolchain": {
+      "bytes": 25,
+      "sha256": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2"
     },
     "pyproject.toml": {
       "bytes": 668,

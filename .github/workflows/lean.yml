@@ -1,0 +1,42 @@
+name: Lean 4 Verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'formal/**'
+      - '.github/workflows/lean.yml'
+  pull_request:
+    paths:
+      - 'formal/**'
+      - '.github/workflows/lean.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: formal
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build GenesisFormal
+        run: lake build
+
+      - name: Audit axioms (zero sorryAx)
+        run: |
+          out=$(lake env lean check_axioms.lean 2>&1)
+          echo "$out"
+          if echo "$out" | grep -q "sorryAx"; then
+            echo "ERROR: sorryAx detected in verified theorems"
+            exit 1
+          fi

@@ -1,0 +1,15 @@
+name = "GenesisFormal"
+version = "0.1.0"
+defaultTargets = ["GenesisFormal"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.29.1"
+
+[[lean_lib]]
+name = "GenesisFormal"
